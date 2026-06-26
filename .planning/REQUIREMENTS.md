@@ -12,9 +12,9 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **AUDIO-01**: 用户授权后，应用通过 getUserMedia 采集麦克风音频（显式禁用 echoCancellation/autoGainControl/noiseSuppression，避免扭曲音高）
 - [x] **AUDIO-02**: 应用通过 AudioWorklet 在音频渲染线程上处理音频，不阻塞 UI 主线程
 - [ ] **AUDIO-03**: 应用对采集的音频实时执行音高检测（基于 pitchy / MPM 算法），逐帧输出 (Hz, 置信度, 时间戳)
-- [ ] **AUDIO-04**: AudioContext 在用户手势（如点击"开始"）内懒创建，并在 suspended 时能 resume
-- [ ] **AUDIO-05**: 应用检测安全上下文（isSecureContext），非 HTTPS/localhost 时给出清晰错误提示
-- [ ] **AUDIO-06**: 应用在练习结束/页面隐藏（visibilitychange）时正确释放麦克风流，保护隐私
+- [x] **AUDIO-04**: AudioContext 在用户手势（如点击"开始"）内懒创建，并在 suspended 时能 resume
+- [x] **AUDIO-05**: 应用检测安全上下文（isSecureContext），非 HTTPS/localhost 时给出清晰错误提示
+- [x] **AUDIO-06**: 应用在练习结束/页面隐藏（visibilitychange）时正确释放麦克风流，保护隐私
 
 ### Visualization & Feedback（可视化与反馈）
 
@@ -90,9 +90,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUDIO-01 | Phase 1 | Complete |
 | AUDIO-02 | Phase 1 | Complete |
 | AUDIO-03 | Phase 2 | Pending |
-| AUDIO-04 | Phase 1 | Pending |
-| AUDIO-05 | Phase 1 | Pending |
-| AUDIO-06 | Phase 1 | Pending |
+| AUDIO-04 | Phase 1 | Complete |
+| AUDIO-05 | Phase 1 | Complete |
+| AUDIO-06 | Phase 1 | Complete |
 | VIS-01 | Phase 3 | Pending |
 | VIS-02 | Phase 3 | Pending |
 | VIS-03 | Phase 3 | Pending |

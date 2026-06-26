@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: milestone
 current_phase: 01
 current_phase_name: audio-pipeline-foundation
-status: executing
-stopped_at: Completed 01-01-PLAN.md (audio walking skeleton)
-last_updated: "2026-06-26T16:46:15.688Z"
+status: verifying
+stopped_at: Completed 01-02-PLAN.md (secure-context gate + gesture resume + idempotent release); Task 4 checkpoint pending
+last_updated: "2026-06-26T17:05:46.114Z"
 last_activity: 2026-06-26
 last_activity_desc: Phase 01 execution started
 progress:
   total_phases: 6
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
-  completed_plans: 1
-  percent: 0
+  completed_plans: 2
+  percent: 17
 ---
 
 # Project State
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-06-26)
 
 Phase: 01 (audio-pipeline-foundation) — EXECUTING
 Plan: 2 of 2
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-06-26 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -56,6 +56,7 @@ Progress: [░░░░░░░░░░] 0%
 
 *Updated after each plan completion*
 | Phase 01 P01 | 22 min | 3 tasks | 21 files |
+| Phase 01 P02 | 13 min | 3 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,10 @@ Recent decisions affecting current work:
 - [Roadmap]: VIS-04（八度误差剔除层）归入 Phase 3，因其位于「反馈计算之前」；底层八度算法调优在 Phase 2
 - [Phase 01]: Phase 1 plan 01 honored D-02: AudioWorklet-only, no AnalyserNode fallback anywhere in src/audio/ production code
 - [Phase 01]: Frame contract forward-compatible: worklet forwards every raw 128-sample quantum so Phase 2 MPM windows with zero wire-format change
+- [Phase ?]: Plan 02 honored D-03: load-time isSecureContext gate (NOT lazy) with full-screen block + 跳转 HTTPS button; localhost exempt
+- [Phase ?]: Plan 02 honored D-04: visibilitychange(hidden) + pagehide + beforeunload → idempotent releaseMic; NO auto-resume — user must click 开始 again
+- [Phase ?]: Plan 02 implemented AUDIO-04 gesture-anchored ctx.resume(): called INSIDE the 开始 click when ctx.state==='suspended', before addModule; throws if state stays non-running (Pitfall 4 guard)
+- [Phase ?]: Plan 02 created createReleaseMic() idempotent factory (RESEARCH Pattern 3): guard flips first, each action in try/catch, partial-failure safe (Pitfall 6 mitigated)
 
 ### Pending Todos
 
@@ -97,6 +102,6 @@ Items acknowledged and carried forward (v1.x / v2, NOT in v1 roadmap):
 
 ## Session Continuity
 
-Last session: 2026-06-26T16:46:15.672Z
-Stopped at: Completed 01-01-PLAN.md (audio walking skeleton)
+Last session: 2026-06-26T17:05:46.096Z
+Stopped at: Completed 01-02-PLAN.md (secure-context gate + gesture resume + idempotent release); Task 4 checkpoint pending
 Resume file: None

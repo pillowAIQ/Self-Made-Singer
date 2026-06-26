@@ -13,7 +13,7 @@ Self-Made-Singer 是一个纯前端实时声乐训练 Web 应用。核心价值�
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: 音频管线地基（Audio Pipeline Foundation）** - 麦克风采集 + AudioWorklet 离主线程处理 + 手势内 AudioContext 生命周期 + 安全上下文守卫 + 麦克风释放
+- [x] **Phase 1: 音频管线地基（Audio Pipeline Foundation）** - 麦克风采集 + AudioWorklet 离主线程处理 + 手势内 AudioContext 生命周期 + 安全上下文守卫 + 麦克风释放 (completed 2026-06-26)
 - [ ] **Phase 2: 音高检测算法（Pitch-Detection Algorithm）** - 基于 pitchy/MPM 的实时音高检测引擎，逐帧输出 (Hz, 置信度, 时间戳)，满足准确度验收标准
 - [ ] **Phase 3: 可视化与反馈（Visualization + Feedback）** - Canvas 滚动音高曲线 + 音名/八度显示 + 目标音叠加 + 准/偏高/偏低反馈 + 参考音播放 + 八度误差剔除层
 - [ ] **Phase 4: 练习框架与首个模式（Exercise Framework + First Mode）** - 可插拔 ExerciseMode/TargetProvider/ScoringStrategy 接口 + 端到端可玩的「音高匹配」模式
@@ -36,7 +36,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. 当页面通过非 HTTPS/非 localhost 访问时，应用检测 isSecureContext 并给用户清晰的错误提示（而非静默失败）
   5. 当练习结束或页面被隐藏（visibilitychange）时，应用正确释放麦克风流（指示灯熄灭、无残留录制状态），保护用户隐私
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans complete
 
 Plans:
 **Wave 1**
@@ -45,7 +45,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 01-02-PLAN.md — Lifecycle hardening: isSecureContext gate + http→https button (AUDIO-05), gesture-anchored ctx.resume() (AUDIO-04), idempotent releaseMic on visibilitychange/pagehide (AUDIO-06), real-device SC1–SC5 sign-off
+- [x] 01-02-PLAN.md — Lifecycle hardening: isSecureContext gate + http→https button (AUDIO-05), gesture-anchored ctx.resume() (AUDIO-04), idempotent releaseMic on visibilitychange/pagehide (AUDIO-06), real-device SC1–SC5 sign-off
 
 ### Phase 2: 音高检测算法（Pitch-Detection Algorithm）
 
@@ -156,7 +156,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. 音频管线地基 | 1/2 | In Progress|  |
+| 1. 音频管线地基 | 2/2 | Complete   | 2026-06-26 |
 | 2. 音高检测算法 | 0/TBD | Not started | - |
 | 3. 可视化与反馈 | 0/TBD | Not started | - |
 | 4. 练习框架与首个模式 | 0/TBD | Not started | - |
