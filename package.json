@@ -1,0 +1,20 @@
+{
+  "name": "self-made-singer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "实时声乐训练 Web 应用 — Real-time vocal training in the browser",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vite": "^8.1.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.9",
+    "vite-plugin-mkcert": "^2.1.0"
+  }
+}

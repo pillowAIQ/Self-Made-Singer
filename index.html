@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Self-Made-Singer</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>Self-Made-Singer</h1>
+        <p class="subtitle">实时声乐训练 · 采集验证</p>
+      </header>
+
+      <main>
+        <!-- Single Start/Stop toggle button (CONTEXT.md Claude's Discretion:
+             single toggle button recommended). -->
+        <button id="toggle" type="button" aria-pressed="false">开始</button>
+
+        <!-- Status text container: setStatus() writes here.
+             Idle on load → 采集中... while capturing → 已停止 / error messages. -->
+        <p id="status" class="status" role="status" aria-live="polite">就绪</p>
+
+        <!-- RMS level bar (D-01: DOM element, NOT Canvas).
+             #level-bar is the track; .level-bar__fill width% is set from JS.
+             The inner fill element is owned by src/ui/level-bar.ts. -->
+        <div id="level-bar" class="level-bar" aria-label="实时音量电平">
+          <div class="level-bar__fill" id="level-bar-fill"></div>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
