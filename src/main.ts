@@ -43,6 +43,15 @@ function createIdleState(): AppState {
 
 let state: AppState = createIdleState();
 
+/**
+ * True between a successful start() and the next releaseMic firing. Used by the
+ * visibility `visible` return path to know whether to flip the UI back to
+ * 已停止 + 开始 (D-04: NO auto-resume — the user must click 开始 again).
+ *
+ * Reset to false on every release (Stop click, tab-hide, pagehide, beforeunload).
+ */
+let wasCapturing = false;
+
 function getElements(): {
   toggle: HTMLButtonElement;
   status: HTMLParagraphElement;
@@ -95,6 +104,17 @@ function cancelRafLoop(): void {
   }
 }
 
+/**
+ * Reset the capture-derived UI to the idle appearance: button reads 开始,
+ * aria-pressed false. Used by Stop AND by the visibility `visible` return path
+ * (the releaseMic that fired on tab-hide already reset the level bar via its
+ * resetBar action; we only flip the button/status here).
+ */
+function resetToggleToStart(els: ReturnType<typeof getElements>): void {
+  els.toggle.textContent = TOGGLE_START_LABEL;
+  els.toggle.setAttribute('aria-pressed', 'false');
+}
+
 /** Toggle into the START path (called inside the click gesture). */
 async function startCapture(
   els: ReturnType<typeof getElements>,
@@ -107,9 +127,20 @@ async function startCapture(
     state.pipeline = pipeline;
     state.handle = handle;
 
+    // Register UI-side release hooks so a later releaseMic (from Stop click,
+    // visibilitychange, pagehide, or beforeunload) cancels the rAF loop AND
+    // resets the level bar via the single idempotent entrypoint.
+    pipeline.setReleaseHooks({
+      cancelRaf: cancelRafLoop,
+      resetBar: () => levelBar.reset(),
+    });
+
     setStatus(els.status, StatusText.CAPTURING);
     els.toggle.textContent = TOGGLE_STOP_LABEL;
     els.toggle.setAttribute('aria-pressed', 'true');
+
+    // Mark capturing for the visibility `visible` return-path UI flip (D-04).
+    wasCapturing = true;
 
     state.rafId = startRafLoop(handle, levelBar);
   } catch (error) {
@@ -117,23 +148,86 @@ async function startCapture(
     // status message and leave the app idle. Deep recovery is Phase 6.
     pipeline.stop();
     state = createIdleState();
+    wasCapturing = false;
     setStatus(els.status, errorToStatusText(error));
-    els.toggle.textContent = TOGGLE_START_LABEL;
-    els.toggle.setAttribute('aria-pressed', 'false');
+    resetToggleToStart(els);
     levelBar.reset();
   }
 }
 
-/** Toggle into the STOP path. */
-function stopCapture(els: ReturnType<typeof getElements>, levelBar: LevelBar): void {
-  state.pipeline?.stop();
-  cancelRafLoop();
-  levelBar.reset();
+/**
+ * Release the mic + reset local audio state, leaving `wasCapturing` untouched.
+ *
+ * Why split this from fullReset: the visibility `visible` return path needs to
+ * know whether the app WAS capturing before the hide (so it can flip the UI to
+ * 已停止 + 开始 on return). The hide branch calls releaseMicKeepCaptureFlag()
+ * (releases the mic, drops the handle, but leaves wasCapturing=true); the
+ * subsequent visible branch reads wasCapturing, flips the UI, then drops the
+ * flag. Stop-click / pagehide / beforeunload call fullReset() which also drops
+ * the flag (no return path to read it).
+ *
+ * Idempotent via pipeline.releaseMic's guard (RESEARCH Pattern 3 / Pitfall 6).
+ */
+function releaseMicKeepCaptureFlag(): void {
+  state.pipeline?.releaseMic();
+  // releaseMic already called cancelRaf (via hooks) + resetBar (via hooks).
+  // Null local state so a later Start builds fresh; preserve wasCapturing for
+  // the visibility visible branch to read.
   state = createIdleState();
+}
+
+/**
+ * Full release + reset: release the mic, null local state, AND drop
+ * wasCapturing. The entrypoint for Stop click, pagehide, and beforeunload
+ * (none of these have a follow-up `visible` branch that needs the flag).
+ */
+function fullReset(): void {
+  releaseMicKeepCaptureFlag();
+  wasCapturing = false;
+}
+
+/** Toggle into the STOP path (button click). */
+function stopCapture(
+  els: ReturnType<typeof getElements>,
+  _levelBar: LevelBar,
+): void {
+  // releaseMic is the single idempotent entrypoint; its resetBar action owns
+  // the level-bar reset (no duplicate levelBar.reset() here — single source of
+  // truth per the plan). _levelBar kept in the signature for symmetry with
+  // startCapture; prefixed to satisfy noUnusedParameters.
+  fullReset();
 
   setStatus(els.status, StatusText.STOPPED);
-  els.toggle.textContent = TOGGLE_START_LABEL;
-  els.toggle.setAttribute('aria-pressed', 'false');
+  resetToggleToStart(els);
+}
+
+/**
+ * Build the visibilitychange handler. Only the `hidden` branch fires release;
+ * the `visible` branch flips the UI back to 已停止 + 开始 IF the app was
+ * capturing before the hide (D-04: NO auto-resume — never calls start()).
+ */
+function makeVisibilityHandler(
+  els: ReturnType<typeof getElements>,
+): () => void {
+  return () => {
+    if (document.visibilityState === 'hidden') {
+      // Tab hidden / backgrounded — release the mic immediately (D-04 / AUDIO-06).
+      // Idempotent: safe even if pagehide/beforeunload also fire for the same
+      // hide event (RESEARCH Pitfall 6). Keep wasCapturing so the visible branch
+      // can flip the UI on return.
+      releaseMicKeepCaptureFlag();
+      return;
+    }
+    // document.visibilityState === 'visible' — user came back to a backgrounded tab.
+    // D-04: NO auto-resume — never call start() here. If the app was capturing
+    // before the hide, flip the UI to 已停止 + 开始 so the user knows they must
+    // click 开始 again to resume.
+    if (wasCapturing) {
+      setStatus(els.status, StatusText.STOPPED);
+      resetToggleToStart(els);
+      wasCapturing = false;
+    }
+  };
 }
 
 function wireUi(): void {
@@ -157,6 +251,17 @@ function wireUi(): void {
       void startCapture(els, levelBar);
     }
   });
+
+  // D-04 / AUDIO-06: route the three DOM lifecycle events to the SAME idempotent
+  // release entrypoint. Pitfall 6 (double track.stop / closed-ctx close) is
+  // mitigated by pipeline.releaseMic's guard; multiple events firing for the
+  // same hide are safe. pagehide/beforeunload use fullReset (no return path);
+  // visibilitychange uses onVisibility which keeps wasCapturing for the
+  // visible-branch UI flip.
+  const onVisibility = makeVisibilityHandler(els);
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', fullReset);
+  window.addEventListener('beforeunload', fullReset);
 
   setStatus(els.status, StatusText.IDLE);
   levelBar.reset();
