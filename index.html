@@ -7,6 +7,21 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <!-- Secure-context block overlay (D-03 / AUDIO-05).
+         Initially hidden; src/ui/secure-context-gate.ts unhides it via
+         installSecureContextGate() ONLY when isSecureContext === false AND
+         hostname is not localhost/127.0.0.1/[::1]. Covers the full viewport
+         so the user cannot reach the 开始 button while insecure. -->
+    <div id="secure-context-block" class="secure-context-block" style="display:none" role="alertdialog" aria-modal="true" aria-labelledby="secure-context-title" aria-describedby="secure-context-desc">
+      <div class="secure-context-block__inner">
+        <h2 id="secure-context-title" class="secure-context-block__title">需要 HTTPS 才能使用麦克风</h2>
+        <p id="secure-context-desc" class="secure-context-block__desc">
+          麦克风 API 仅在安全上下文（HTTPS 或 localhost）下可用。请通过 HTTPS 访问本应用。
+        </p>
+        <button id="to-https-btn" type="button" class="secure-context-block__btn">跳转 HTTPS</button>
+      </div>
+    </div>
+
     <div id="app">
       <header>
         <h1>Self-Made-Singer</h1>

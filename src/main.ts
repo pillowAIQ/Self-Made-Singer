@@ -12,10 +12,19 @@
 // AudioContext is constructed INSIDE the click handler (gesture anchoring,
 // AUDIO-04 / RESEARCH Pitfall 4). Plan 02 hardens it with ctx.resume() and
 // adds the secure-context gate (D-03/AUDIO-05) + visibilitychange release (D-04).
+//
+// Plan 02 additions:
+//   - installSecureContextGate() runs at DOMContentLoaded BEFORE the toggle
+//     handler is attached (D-03 load-time, NOT lazy).
+//   - visibilitychange (hidden-only) / pagehide / beforeunload route to the
+//     pipeline's idempotent releaseMic (Task 2 + Task 3 wiring).
+//   - The visibility `visible` return path sets 已停止 + flips the button back
+//     to 开始 — NO auto-resume (D-04).
 
 import './style.css';
 import { AudioPipeline, type AudioPipelineHandle } from './audio/audio-pipeline';
 import { computeRMS, rmsToLevel } from './audio/rms';
+import { installSecureContextGate } from './ui/secure-context-gate';
 import { LevelBar } from './ui/level-bar';
 import { StatusText, errorToStatusText, setStatus } from './ui/status';
 
@@ -128,6 +137,14 @@ function stopCapture(els: ReturnType<typeof getElements>, levelBar: LevelBar): v
 }
 
 function wireUi(): void {
+  // D-03 / AUDIO-05: install the load-time secure-context gate BEFORE any
+  // mic-related handler is attached. If the app is on an insecure non-localhost
+  // origin, the full-screen block overlay is shown and the →HTTPS button is
+  // wired; the toggle handler below is still attached (the overlay sits on top
+  // of it via z-index, so the user cannot reach it while insecure). localhost
+  // and HTTPS origins take the no-op early return inside the gate.
+  installSecureContextGate();
+
   const els = getElements();
   const levelBar = new LevelBar(els.fill);
 

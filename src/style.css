@@ -96,3 +96,58 @@ main {
   border-radius: 7px;
   transition: width 0.05s linear; /* tiny smoothing, rAF drives the actual rate */
 }
+
+/* Secure-context block overlay (D-03 / AUDIO-05).
+   Full-screen, fixed-position, high z-index so the user CANNOT reach the
+   开始 toggle while insecure. Hidden by default; gate module sets
+   display:flex when shouldBlock() is true. */
+.secure-context-block {
+  position: fixed;
+  inset: 0; /* top:0; right:0; bottom:0; left:0 — full viewport */
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.secure-context-block__inner {
+  max-width: 480px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+}
+
+.secure-context-block__title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.secure-context-block__desc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.secure-context-block__btn {
+  margin-top: 0.5rem;
+  padding: 0.85rem 2.25rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.secure-context-block__btn:hover {
+  opacity: 0.9;
+}
