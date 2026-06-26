@@ -457,16 +457,18 @@ export type FrameMessage =
 
 **No other `[ASSUMED]` claims.** All other technical claims are `[CITED]` to MDN/W3C/Vite docs or `[VERIFIED]` via npm view this session.
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Exact iOS Safari version matrix to target for v1**
    - What we know: AudioWorklet is supported 14.1+. WebKit #179411 affects echoCancellation handling.
    - What's unclear: Whether the project wants to set a floor (e.g., "Safari 16+") or support back to 14.1.
    - Recommendation: Phase 1 targets "latest iOS Safari" for the verification checklist (CONTEXT.md defers deep iOS hardening to Phase 6). Planner should note this in PLAN.md as an assumption.
+   - **RESOLVED: Phase 1 targets "latest iOS Safari"; deep iOS hardening deferred to Phase 6 (CONTEXT.md); no version floor set.** Recorded as a frontmatter assumption in 01-01-PLAN.md.
 
 2. **Whether RMS is computed in the worklet or on the main thread**
    - What we know: Both are viable. Worklet-side reduces message payload to a single number; main-thread-side keeps the worklet trivially simple and lets Phase 2 reuse the same frame stream.
    - Recommendation (this research): **Main-thread RMS** for Phase 1 — keeps the worklet forward-compatible with Phase 2 (which needs the raw samples anyway, not just an RMS number). If profiling later shows the 344-msg/sec message rate is the bottleneck, switch RMS into the worklet AND keep forwarding raw frames at a lower rate.
+   - **RESOLVED: Main-thread RMS for Phase 1 (adopted by 01-01-PLAN.md Task 2/3).**
 
 ## Environment Availability
 
