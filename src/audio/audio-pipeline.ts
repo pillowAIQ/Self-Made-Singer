@@ -10,17 +10,25 @@
 // Per RESEARCH §Anti-Patterns the AudioWorkletNode is NEVER connected to the
 // context destination (would create a mic-monitoring feedback loop).
 //
-// Lifecycle (Phase 1 = thinnest slice):
-//   - start() is structured to be called INSIDE the 开始 click gesture
-//     (AUDIO-04). Plan 02 hardens it with ctx.resume() from suspended.
-//   - stop() is a basic version: track.stop(), source.disconnect(),
-//     node.disconnect(), ctx.close(), clear frameQueue. Plan 02 hardens it
-//     into an idempotent releaseMic() wired to visibilitychange/pagehide.
+// Lifecycle (Plan 02 hardened):
+//   - start() is called INSIDE the 开始 click gesture (AUDIO-04). If the
+//     gesture-created AudioContext arrives in state 'suspended' (autoplay
+//     policy), start() calls ctx.resume() INSIDE the same gesture and BEFORE
+//     addModule, and refuses to proceed on a still-suspended context
+//     (RESEARCH Pitfall 4: capture "works" but no audio flows).
+//   - stop() delegates to the idempotent releaseMic() built via createReleaseMic
+//     (RESEARCH Pattern 3). releaseMic is exposed on the instance so main.ts
+//     can wire visibilitychange/pagehide/beforeunload to the SAME entrypoint
+//     (AUDIO-06). The releaseMic action list covers all five cleanup steps:
+//       stop tracks → disconnect source/node → close ctx → cancel rAF → reset bar
+//     The cancel-rAF and reset-bar actions come from main.ts via
+//     setReleaseHooks(), so the pipeline does not reach into UI code.
 //
 // The frameQueue exposed on the returned handle is the ONLY thing the UI
 // reads; onmessage NEVER writes to the DOM directly (RESEARCH §Pitfall 5).
 
 import { buildAudioConstraints, verifyConstraints } from './constraints';
+import { createReleaseMic } from './release';
 import type { FrameMessage } from './frame-types';
 import { isFrameMessage } from './frame-types';
 // RESEARCH §Pattern 1: Vite `?url` import gives the built worklet module URL.
@@ -40,12 +48,24 @@ export interface AudioPipelineHandle {
   readonly stream: MediaStream;
 }
 
+/**
+ * UI-side hooks that main.ts registers so the pipeline's idempotent releaseMic
+ * can cancel the rAF loop and reset the level bar — the pipeline does not own
+ * the rAF handle or the LevelBar instance, so main.ts hands them in.
+ */
+export interface ReleaseHooks {
+  /** Cancel the requestAnimationFrame loop draining the frame queue. */
+  cancelRaf: () => void;
+  /** Reset the RMS level bar to 0. */
+  resetBar: () => void;
+}
+
 export class AudioPipeline {
   /**
    * Start mic capture. MUST be called from inside a user gesture (the 开始
-   * click handler in src/main.ts). Throws on getUserMedia rejection or
-   * AudioContext/addModule failure — the caller is responsible for surfacing
-   * the error via setStatus().
+   * click handler in src/main.ts). Throws on getUserMedia rejection,
+   * AudioContext/addModule failure, or if the gesture-anchored resume() does
+   * not flip a suspended context to 'running' (RESEARCH Pitfall 4).
    */
   async start(): Promise<AudioPipelineHandle> {
     // 1. getUserMedia FIRST — gesture-gated and most likely to throw.
@@ -75,16 +95,35 @@ export class AudioPipeline {
     const ctx = new AudioContext();
     const sampleRate = ctx.sampleRate; // never hardcode 44100
 
-    // 3. Load the worklet module via the Vite ?url import (RESEARCH Pattern 1).
+    // 3. AUDIO-04 / RESEARCH Pattern 2: if the gesture-created context arrives
+    //    suspended (autoplay policy), resume() INSIDE the same gesture and
+    //    BEFORE addModule. This is the path that makes capture work on
+    //    production HTTPS iPhone, not just localhost. If resume() does not flip
+    //    state to 'running', refuse to proceed — a suspended context would
+    //    silently capture nothing (Pitfall 4).
+    if (ctx.state === 'suspended') {
+      await ctx.resume();
+    }
+    if (ctx.state !== 'running') {
+      // Pitfall 4 regression guard: never silently proceed on suspended.
+      // Throwing here surfaces the failure to the caller (main.ts start path),
+      // which sets a status message and leaves the app idle.
+      throw new Error(
+        'AudioContext could not be resumed inside the user gesture ' +
+          `(state="${ctx.state}"); cannot start capture.`,
+      );
+    }
+
+    // 4. Load the worklet module via the Vite ?url import (RESEARCH Pattern 1).
     await ctx.audioWorklet.addModule(workletUrl);
 
-    // 4. Wire the graph: source → worklet node. Do NOT connect to destination.
+    // 5. Wire the graph: source → worklet node. Do NOT connect to destination.
     const source = ctx.createMediaStreamSource(stream);
     const node = new AudioWorkletNode(ctx, 'rms-source-processor');
     source.connect(node);
     // The node is intentionally NOT connected to the destination (feedback).
 
-    // 5. Frame queue. onmessage ONLY pushes — no DOM writes (RESEARCH Pitfall 5).
+    // 6. Frame queue. onmessage ONLY pushes — no DOM writes (RESEARCH Pitfall 5).
     const frameQueue: FrameMessage[] = [];
     node.port.onmessage = (e: MessageEvent) => {
       const data: unknown = e.data;
@@ -93,48 +132,122 @@ export class AudioPipeline {
       }
     };
 
-    // Stash refs for stop(). The idempotent-release hardening lands in plan 02.
+    // Stash refs. Build the idempotent releaseMic with the audio-side actions
+    // (stop/disconnect/close); main.ts registers the cancelRaf/resetBar hooks
+    // via setReleaseHooks() — those actions are read at release time so they
+    // see whatever hooks were registered before release fires.
     this.#ctx = ctx;
     this.#source = source;
     this.#node = node;
     this.#stream = stream;
+    this.#releaseHooks = null;
+    this.buildReleaseMic();
 
     return { sampleRate, frameQueue, stream };
   }
 
   /**
-   * Stop capture and release resources. Basic version (plan 02 hardens into
-   * an idempotent releaseMic() with visibilitychange wiring). Safe to call
-   * once; the null-guard / idempotency lands in plan 02.
+   * Stop capture and release resources. Idempotent: delegates to the
+   * pipeline's releaseMic (built via createReleaseMic), which is safe to call
+   * any number of times. Exposed as `pipeline.releaseMic` for direct use by
+   * main.ts's DOM lifecycle wiring.
+   *
+   * Kept as a thin wrapper so existing callers (e.g. the error path in
+   * start()) can call stop() by name; pipeline.releaseMic is the canonical
+   * entrypoint main.ts wires to visibilitychange/pagehide/beforeunload.
    */
   stop(): void {
-    if (this.#stream) {
-      for (const track of this.#stream.getAudioTracks()) {
-        track.stop();
-      }
-    }
-    try {
-      this.#source?.disconnect();
-    } catch {
-      /* already disconnected — plan 02 adds idempotent guard */
-    }
-    try {
-      this.#node?.disconnect();
-    } catch {
-      /* already disconnected */
-    }
-    if (this.#ctx) {
-      void this.#ctx.close();
-    }
-    this.#ctx = null;
-    this.#source = null;
-    this.#node = null;
-    this.#stream = null;
+    this.releaseMic();
   }
 
-  // Private refs (prefixed with # for true encapsulation).
+  /**
+   * Register the UI-side release hooks (cancelRaf + resetBar). main.ts calls
+   * this immediately after a successful start() so that a later releaseMic
+   * (from Stop click, visibilitychange, pagehide, or beforeunload) cancels the
+   * rAF loop and resets the level bar.
+   */
+  setReleaseHooks(hooks: ReleaseHooks): void {
+    this.#releaseHooks = hooks;
+  }
+
+  // ---- Private state -----------------------------------------------------
+
+  // Audio-side refs (set on start, nulled on release).
   #ctx: AudioContext | null = null;
   #source: MediaStreamAudioSourceNode | null = null;
   #node: AudioWorkletNode | null = null;
   #stream: MediaStream | null = null;
+  // UI-side hooks (set via setReleaseHooks after a successful start).
+  #releaseHooks: ReleaseHooks | null = null;
+  // The idempotent release function. Built (and rebuilt on each start) from
+  // createReleaseMic; the guard lives inside the factory closure.
+  // Declared via a class field initializer so `releaseMic` is always callable
+  // (a releaseMic call before any start() is a safe no-op).
+  releaseMic: () => void = createReleaseMic({});
+
+  /**
+   * Build (or rebuild) the idempotent releaseMic from the current audio refs
+   * + whatever release hooks have been / will be registered. The hooks are
+   * read at RELEASE time (inside the action callbacks) so setReleaseHooks()
+   * called any time before release takes effect.
+   *
+   * Called on each successful start(); the previous releaseMic (if any) is
+   * replaced — its guard is irrelevant once we have a fresh capture.
+   *
+   * Ref lifecycle within the FIRST releaseMic call (action order is fixed by
+   * createReleaseMic: stop → disconnect → close → cancelRaf → resetBar):
+   *   - stop:       read+null #stream (stop every track).
+   *   - disconnect: read+null #source/#node (disconnect from graph).
+   *   - close:      read+null #ctx (close the AudioContext).
+   *   - cancelRaf:  read #releaseHooks (still set — close does NOT touch it),
+   *                 call hooks.cancelRaf().
+   *   - resetBar:   read #releaseHooks, call hooks.resetBar(), then null it
+   *                 (last action — safe to drop the UI ref now).
+   * Each action reads+nulls only ITS OWN refs; no action reads a ref that an
+   * earlier action nulled. createReleaseMic's guard guarantees this order on
+   * the first call and a total no-op on every subsequent call.
+   */
+  private buildReleaseMic(): void {
+    const self = this;
+    this.releaseMic = createReleaseMic({
+      stop: () => {
+        if (self.#stream) {
+          for (const track of self.#stream.getAudioTracks()) {
+            track.stop();
+          }
+          self.#stream = null;
+        }
+      },
+      disconnect: () => {
+        try {
+          self.#source?.disconnect();
+        } catch {
+          /* already disconnected — idempotent guard handles re-entry */
+        }
+        try {
+          self.#node?.disconnect();
+        } catch {
+          /* already disconnected */
+        }
+        self.#source = null;
+        self.#node = null;
+      },
+      close: () => {
+        // #ctx is still set here (stop/disconnect only nulled stream/source/node).
+        if (self.#ctx) {
+          void self.#ctx.close();
+          self.#ctx = null;
+        }
+      },
+      cancelRaf: () => {
+        // #releaseHooks is still set (close does NOT touch it; resetBar nulls it).
+        self.#releaseHooks?.cancelRaf();
+      },
+      resetBar: () => {
+        self.#releaseHooks?.resetBar();
+        // Last action — safe to drop the UI ref so a stale rAF/bar is not held.
+        self.#releaseHooks = null;
+      },
+    });
+  }
 }
