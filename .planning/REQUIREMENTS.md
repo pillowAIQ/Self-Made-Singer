@@ -87,31 +87,32 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUDIO-01 | (pending roadmap) | Pending |
-| AUDIO-02 | (pending roadmap) | Pending |
-| AUDIO-03 | (pending roadmap) | Pending |
-| AUDIO-04 | (pending roadmap) | Pending |
-| AUDIO-05 | (pending roadmap) | Pending |
-| AUDIO-06 | (pending roadmap) | Pending |
-| VIS-01 | (pending roadmap) | Pending |
-| VIS-02 | (pending roadmap) | Pending |
-| VIS-03 | (pending roadmap) | Pending |
-| VIS-04 | (pending roadmap) | Pending |
-| VIS-05 | (pending roadmap) | Pending |
-| EXER-01 | (pending roadmap) | Pending |
-| EXER-02 | (pending roadmap) | Pending |
-| LOOP-01 | (pending roadmap) | Pending |
-| PERS-01 | (pending roadmap) | Pending |
-| PERS-02 | (pending roadmap) | Pending |
-| PLAT-01 | (pending roadmap) | Pending |
-| PLAT-02 | (pending roadmap) | Pending |
-| PLAT-03 | (pending roadmap) | Pending |
-| PLAT-04 | (pending roadmap) | Pending |
+| AUDIO-01 | Phase 1 | Pending |
+| AUDIO-02 | Phase 1 | Pending |
+| AUDIO-03 | Phase 2 | Pending |
+| AUDIO-04 | Phase 1 | Pending |
+| AUDIO-05 | Phase 1 | Pending |
+| AUDIO-06 | Phase 1 | Pending |
+| VIS-01 | Phase 3 | Pending |
+| VIS-02 | Phase 3 | Pending |
+| VIS-03 | Phase 3 | Pending |
+| VIS-04 | Phase 3 | Pending |
+| VIS-05 | Phase 3 | Pending |
+| EXER-01 | Phase 4 | Pending |
+| EXER-02 | Phase 4 | Pending |
+| LOOP-01 | Phase 5 | Pending |
+| PERS-01 | Phase 5 | Pending |
+| PERS-02 | Phase 5 | Pending |
+| PLAT-01 | Phase 6 | Pending |
+| PLAT-02 | Phase 6 | Pending |
+| PLAT-03 | Phase 6 | Pending |
+| PLAT-04 | Phase 6 | Pending |
 
 **Coverage:**
 - v1 requirements: 20 total
-- Mapped to phases: 0 (filled by roadmap)
-- Unmapped: 20 ⚠️ (pending roadmap creation)
+- Mapped to phases: 20/20 ✓
+- Unmapped: 0 ✓
+- v1.x (deferred, not in v1 phases): EXER-03, EXER-04, HIST-01
 
 ---
 *Requirements defined: 2026-06-26*
