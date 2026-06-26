@@ -32,12 +32,11 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. 用户通过点击「开始」之类的手势触发 AudioContext 的懒创建；若上下文处于 suspended 状态，应用能将其 resume（在生产 HTTPS 部署上也能工作，而非仅 localhost）
   4. 当页面通过非 HTTPS/非 localhost 访问时，应用检测 isSecureContext 并给用户清晰的错误提示（而非静默失败）
   5. 当练习结束或页面被隐藏（visibilitychange）时，应用正确释放麦克风流（指示灯熄灭、无残留录制状态），保护用户隐私
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md — Walking Skeleton: Vite+TS scaffold + Wave 0 test infra + getUserMedia→AudioWorklet→RMS DOM bar (AUDIO-01, AUDIO-02)
+- [ ] 01-02-PLAN.md — Lifecycle hardening: isSecureContext gate + http→https button (AUDIO-05), gesture-anchored ctx.resume() (AUDIO-04), idempotent releaseMic on visibilitychange/pagehide (AUDIO-06), real-device SC1–SC5 sign-off
 
 ### Phase 2: 音高检测算法（Pitch-Detection Algorithm）
 **Goal**: 用户对着麦克风唱出一个稳态音或音阶时，应用实时给出准确的音高（Hz），在低音到高音（男低音到女高音）范围都能正确跟踪，无明显八度跳变、无明显丢音——这是应用「真的能工作」的核心可信证明。
@@ -128,7 +127,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. 音频管线地基 | 0/TBD | Not started | - |
+| 1. 音频管线地基 | 0/2 | Planned | - |
 | 2. 音高检测算法 | 0/TBD | Not started | - |
 | 3. 可视化与反馈 | 0/TBD | Not started | - |
 | 4. 练习框架与首个模式 | 0/TBD | Not started | - |
