@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 1
-current_phase_name: 音频管线地基 / Audio Pipeline Foundation
+current_phase: 01
+current_phase_name: audio-pipeline-foundation
 status: executing
-stopped_at: Phase 1 context gathered
-last_updated: "2026-06-26T15:28:55.626Z"
+stopped_at: Completed 01-01-PLAN.md (audio walking skeleton)
+last_updated: "2026-06-26T16:46:15.688Z"
 last_activity: 2026-06-26
-last_activity_desc: Roadmap created (6 phases, 20/20 v1 requirements mapped)
+last_activity_desc: Phase 01 execution started
 progress:
   total_phases: 6
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 2
+  completed_plans: 1
   percent: 0
 ---
 
@@ -24,14 +24,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-06-26)
 
 **Core value:** 让用户对着麦克风唱歌时，能实时看到自己的音高、知道哪里不准、并立即得到纠正反馈。
-**Current focus:** Phase 1 — 音频管线地基（Audio Pipeline Foundation）
+**Current focus:** Phase 01 — audio-pipeline-foundation
 
 ## Current Position
 
-Phase: 1 of 6 (音频管线地基 / Audio Pipeline Foundation)
-Plan: 0 of TBD in current phase
+Phase: 01 (audio-pipeline-foundation) — EXECUTING
+Plan: 2 of 2
 Status: Ready to execute
-Last activity: 2026-06-26 — Roadmap created (6 phases, 20/20 v1 requirements mapped)
+Last activity: 2026-06-26 — Phase 01 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: — (no plans executed yet)
 
 *Updated after each plan completion*
+| Phase 01 P01 | 22 min | 3 tasks | 21 files |
 
 ## Accumulated Context
 
@@ -66,6 +67,8 @@ Recent decisions affecting current work:
 - [Roadmap]: 采用研究建议的 6 阶段结构（采集→检测→可视化+反馈→练习框架→闭环+持久化→移动加固），每个阶段交付端到端用户能力
 - [Roadmap]: AUDIO-03（检测引擎）归入 Phase 2，Phase 1 只搭管线骨架（与研究「Phase 1 = 接线，Phase 2 = 真引擎」一致）
 - [Roadmap]: VIS-04（八度误差剔除层）归入 Phase 3，因其位于「反馈计算之前」；底层八度算法调优在 Phase 2
+- [Phase 01]: Phase 1 plan 01 honored D-02: AudioWorklet-only, no AnalyserNode fallback anywhere in src/audio/ production code
+- [Phase 01]: Frame contract forward-compatible: worklet forwards every raw 128-sample quantum so Phase 2 MPM windows with zero wire-format change
 
 ### Pending Todos
 
@@ -94,6 +97,6 @@ Items acknowledged and carried forward (v1.x / v2, NOT in v1 roadmap):
 
 ## Session Continuity
 
-Last session: 2026-06-26T09:26:48.557Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-audio-pipeline-foundation/01-CONTEXT.md
+Last session: 2026-06-26T16:46:15.672Z
+Stopped at: Completed 01-01-PLAN.md (audio walking skeleton)
+Resume file: None

@@ -36,12 +36,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. 当页面通过非 HTTPS/非 localhost 访问时，应用检测 isSecureContext 并给用户清晰的错误提示（而非静默失败）
   5. 当练习结束或页面被隐藏（visibilitychange）时，应用正确释放麦克风流（指示灯熄灭、无残留录制状态），保护用户隐私
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Walking Skeleton: Vite+TS scaffold + Wave 0 test infra + getUserMedia→AudioWorklet→RMS DOM bar (AUDIO-01, AUDIO-02)
+- [x] 01-01-PLAN.md — Walking Skeleton: Vite+TS scaffold + Wave 0 test infra + getUserMedia→AudioWorklet→RMS DOM bar (AUDIO-01, AUDIO-02)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -156,7 +156,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. 音频管线地基 | 0/2 | Planned | - |
+| 1. 音频管线地基 | 1/2 | In Progress|  |
 | 2. 音高检测算法 | 0/TBD | Not started | - |
 | 3. 可视化与反馈 | 0/TBD | Not started | - |
 | 4. 练习框架与首个模式 | 0/TBD | Not started | - |
