@@ -571,18 +571,21 @@ SC3 says a 10s steady tone shows "no sustained dropouts or large jumps." D-07 fo
 
 **Note on provenance:** The pitchy API, package versions, and legitimacy were verified via tools this session (HIGH confidence). The MPM theory (octave errors as dominant error mode, clarity as voiced/unvoiced metric) is `[CITED]` from McLeod's primary paper (MEDIUM→HIGH). The latency figures and ceilings are `[ASSUMED]` engineering estimates that need empirical confirmation on a real device (LOW until probed).
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Exact octave-error ceiling on REAL voice (vs synthesized).** SC2's gate runs on synthesized pure tones (D-05). Real harmonic-rich voice will have a higher octave-error rate. Should the plan define a *separate* (looser) ceiling for the D-06 real-voice regression corpus, or only gate on synthesized tones?
    - What we know: D-05 mandates both; SC2 text says "预录人声样本" (pre-recorded vocal samples).
    - What's unclear: whether the pass/fail GATE is on synth, real-voice, or both.
    - Recommendation: **Gate on synthesized (deterministic, defensible); treat real-voice as a regression baseline** (record the number, don't hard-fail on it until Phase 3 smoothing exists). Flag for user/planner.
+   - **RESOLVED:** Gate on synthesized (the SC2 pass/fail ceiling lives in `tests/pitch-corpus.test.ts` per Plan 02-02 Task 2); real-voice is treated as a regression baseline recorded qualitatively in the Plan 02-02 Task 4 human-verify checkpoint (D-05/D-06), NOT a hard CI gate.
 
 2. **Should the DOM "user-visible proof" (Specifics: "C4 · 262Hz · ✓") live in Phase 2 or Phase 3?** CONTEXT.md "Specifics" suggests it as Phase 2's proof-of-life upgrade over the RMS bar. But VIS-02 (note-name display) is mapped to Phase 3.
    - Recommendation: A *minimal* Hz-only text readout is a reasonable Phase 2 proof (proves "the app hears your pitch"). The note-name + octave + checkmark (VIS-02) is Phase 3. Keep Phase 2's DOM to the bare minimum that proves SC1.
+   - **RESOLVED:** Phase 2 ships a bare Hz-only text readout (`src/ui/pitch-readout.ts`, `${pitch.toFixed(1)} Hz`, placeholder `—` on null) per Plan 02-02 Task 3; note-name + octave + checkmark is deferred to Phase 3 VIS-02. Plan 02-02 Task 3 acceptance criterion `grep -ciE 'noteName|frequencyToNoteName' src/ui/pitch-readout.ts == 0` enforces this boundary.
 
 3. **Ring buffer vs simple frame-concat — is the zero-alloc optimization premature?** A `Float32Array(2048)` + `set()` per detection is ~8KB allocated every ~46ms (~175 allocs/sec) — modern V8 handles this trivially. The ring buffer is cleaner but adds a module + tests.
    - Recommendation: Build the ring buffer anyway — it's the right shape for Phase 3's AudioWorklet migration (the same logic moves into the worklet), and the unit tests are cheap. But do not over-engineer it (no overlap-window support — that's deferred).
+   - **RESOLVED:** Build the ring buffer. Implemented as `src/audio/pitch/ring-buffer.ts` in Plan 02-01 (RingBuffer with `append`/`isFull`/`snapshotInto`/`clear`); consumed by `PitchDetectorEngine` in Plan 02-02 Task 1. No overlap-window support (deferred).
 
 ## Environment Availability
 
@@ -684,10 +687,10 @@ SC3 says a 10s steady tone shows "no sustained dropouts or large jumps." D-07 fo
 | Latency Budget | MEDIUM | Decomposition sound; MPM compute figure ASSUMED (sub-ms) until probed on a real device |
 | Validation / SC2 ceiling | MEDIUM | Metric well-grounded (McLeod); specific 5%/95% numbers are engineering estimates |
 
-### Open Questions
-1. Should the SC2 pass/fail GATE run on synthesized tones only, with real-voice as a regression baseline? (Recommended: yes.)
-2. How much DOM proof-of-life belongs in Phase 2 vs Phase 3 VIS-02? (Recommended: Hz-only text in Phase 2; note-name+octave in Phase 3.)
-3. Octave-error ceilings (5% synth / 95% within ±50 cents) need user confirmation before becoming locked gates.
+### Open Questions (RESOLVED)
+1. Should the SC2 pass/fail GATE run on synthesized tones only, with real-voice as a regression baseline? (Recommended: yes.) — **RESOLVED:** yes; SC2 gate is synth-only in `tests/pitch-corpus.test.ts` (Plan 02-02 Task 2); real-voice is a qualitative baseline in the Plan 02-02 Task 4 checkpoint.
+2. How much DOM proof-of-life belongs in Phase 2 vs Phase 3 VIS-02? (Recommended: Hz-only text in Phase 2; note-name+octave in Phase 3.) — **RESOLVED:** Hz-only `PitchReadout` in Plan 02-02 Task 3; note-name/octave deferred to Phase 3 VIS-02.
+3. Octave-error ceilings (5% synth / 95% within ±50 cents) need user confirmation before becoming locked gates. — **RESOLVED:** adopted as named constants (`OCTAVE_ERROR_RATE_CEILING = 0.05`, `WITHIN_50_CENTS_FLOOR = 0.95`) in Plan 02-02 Task 2, flagged ASSUMED (A3) for re-tune after D-05/D-06 real-voice calibration.
 
 ### Ready for Planning
 Research complete. Planner can now create PLAN.md files. The two conflicts (C-1, C-2) and the three open questions should be resolved or explicitly carried into the plan.
