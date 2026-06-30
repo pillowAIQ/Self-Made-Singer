@@ -21,19 +21,19 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-06-26)
+See: .planning/PROJECT.md (updated 2026-07-01)
 
 **Core value:** 让用户对着麦克风唱歌时，能实时看到自己的音高、知道哪里不准、并立即得到纠正反馈。
-**Current focus:** Phase 02 — pitch-detection-algorithm
+**Current focus:** Phase 03 — 可视化与反馈（Visualization + Feedback）
 
 ## Current Position
 
 Phase: 3 — 可视化与反馈（Visualization + Feedback）
 Plan: Not started
-Status: Executing Phase 02
-Last activity: 2026-06-30 — Phase 02 complete, transitioned to Phase 3
+Status: Ready to plan Phase 3
+Last activity: 2026-07-01 — Phase 02 complete (PASSED 8/8), transitioned to Phase 3
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 33%
 
 ## Performance Metrics
 
@@ -75,6 +75,9 @@ Recent decisions affecting current work:
 - [Phase ?]: Plan 02 honored D-04: visibilitychange(hidden) + pagehide + beforeunload → idempotent releaseMic; NO auto-resume — user must click 开始 again
 - [Phase ?]: Plan 02 implemented AUDIO-04 gesture-anchored ctx.resume(): called INSIDE the 开始 click when ctx.state==='suspended', before addModule; throws if state stays non-running (Pitfall 4 guard)
 - [Phase ?]: Plan 02 created createReleaseMic() idempotent factory (RESEARCH Pattern 3): guard flips first, each action in try/catch, partial-failure safe (Pitfall 6 mitigated)
+- [Phase 02]: PitchDetectorEngine 采用 push/emit 形状（D-02）：push(frame) 累积 128 样本至 2048 RingBuffer，满窗才经 0.9 clarity 门控触发 onResult({pitch,clarity,time}|null)——此形状镜像未来 AudioWorklet postMessage，Phase 3 迁移时消费者逻辑不变
+- [Phase 02]: D-03/D-04 门控：clarity≥0.9 发射结果，否则发射 null（绝不保持上一个值）；CF-03 sampleRate 从 opts 读入（绝不硬编码 44100）——双采样率回归测试守护
+- [Phase 02]: SC4 延迟在 PC 上签字通过（用户澄清目标为桌面浏览器；移动端低规格情况留作 Phase 3 迁移触发点）
 
 ### Pending Todos
 
@@ -87,8 +90,8 @@ None yet.
 [Issues that affect future work]
 
 - [Phase 1]: AudioWorklet + Worker + 生命周期架构是承重且最昂贵回填项——必须在 Phase 1 决策正确（不要走 cwilso/PitchDetect 主线程路线）
-- [Phase 2]: pitchy (MPM) vs pitchfinder (YIN) 可能需要用真实人声样本 A/B 校准；Phase 2 应包含一个校准 spike
-- [Phase 2]: 端到端延迟 < 100ms 的预算需在最低规格目标设备上实测（Phase 1 架构 + Phase 2 调优）
+- [Phase 3]: 真实谐波人声的八度跳变（MPM 主导误差模式，RESEARCH Pitfall 3）在 Phase 2 真声冒烟中已观测到——其抑制是 Phase 3 VIS-04 的工作；Phase 2 合成 corpus 的八度错误率（<5%）是 Phase 3 要超越的基线
+- [Phase 3]: 若未来加入移动端目标，需在低规格设备实测 SC4 延迟——Phase 2 已按用户澄清收窄为 PC 目标（延迟分解 <68ms 远低于 100ms 预算）；移动端低规格情况会触发 Phase 3 AudioWorklet 迁移（将 MPM 移入 worklet）
 - [Phase 6]: iOS Safari echoCancellation:false 可能被忽略（WebKit bug 179411），需运行时验证与优雅降级
 
 ## Deferred Items
@@ -103,6 +106,6 @@ Items acknowledged and carried forward (v1.x / v2, NOT in v1 roadmap):
 
 ## Session Continuity
 
-Last session: 2026-06-30T07:27:31.726Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-pitch-detection-algorithm/02-CONTEXT.md
+Last session: 2026-07-01
+Stopped at: Phase 2 complete (PASSED 8/8), ready to plan Phase 3
+Resume file: None
