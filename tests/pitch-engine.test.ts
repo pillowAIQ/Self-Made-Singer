@@ -157,33 +157,52 @@ describe('PitchDetectorEngine — D-04 (emit null below threshold, never hold)',
     }
   });
 
-  it('after a voiced frame, silence frames produce null (NOT the held previous pitch)', () => {
-    // D-04 regression guard: push voiced, then push silence, and assert the
-    // silence results are null — NOT the previously-detected 261.63 Hz.
+  it('after a voiced segment, PURE-silence windows emit null (NOT the held previous pitch)', () => {
+    // D-04 regression guard: after the engine has been detecting a real pitch,
+    // a window that is ENTIRELY silence (not a voiced→silence transition window
+    // that still contains residual sine energy) must emit null — NOT the last
+    // detected 261.63 Hz. The engine never holds the last voiced value.
+    //
+    // To reach a pure-silence window we must flush the 2048-sample window with
+    // ≥2048 silence samples (16 frames) AFTER the last voiced sample. During the
+    // transition (windows still partially populated with voiced samples) MPM
+    // correctly reports the residual pitch — that is expected DSP behavior, not
+    // a D-04 violation. We therefore feed enough silence to clear the window
+    // and assert on the trailing pure-silence results only.
     const sr = 44100;
     const results: (PitchResult | null)[] = [];
     const engine = new PitchDetectorEngine({
       sampleRate: sr,
       onResult: (r) => results.push(r),
     });
-    // Voiced: ~0.5s of C4 sine.
-    const voiced = makeSine(261.63, sr, 0.5, 0.7);
+    // Voiced: 0.3s of C4 sine (>> windowSize so several voiced windows fire).
+    const voiced = makeSine(261.63, sr, 0.3, 0.7);
     for (let i = 0; i + 128 <= voiced.length; i += 128) {
       engine.push(makeFrame(voiced.subarray(i, i + 128), i / sr, sr));
     }
     const voicedCount = results.filter((r) => r !== null).length;
     expect(voicedCount).toBeGreaterThan(0);
+    const resultCountAfterVoiced = results.length;
 
-    // Now silence: 0.5s of zeros AFTER the voiced segment.
-    const silence = new Float32Array(sr * 0.5);
+    // Now feed silence. Use enough to fully flush the window multiple times
+    // (2048 samples = 16 frames; feed ~0.2s = ~87 frames → ~5 pure-silence
+    // windows AFTER the transition windows drain).
+    const silence = new Float32Array(sr * 0.2);
     const offset = voiced.length;
     for (let i = 0; i + 128 <= silence.length; i += 128) {
       engine.push(makeFrame(silence.subarray(i, i + 128), (offset + i) / sr, sr));
     }
-    // Every silence result must be null — the engine did NOT hold the last 261.63.
-    const silenceResults = results.slice(results.length);
-    expect(silenceResults.length).toBeGreaterThan(0);
-    for (const r of silenceResults) {
+    const postVoicedResults = results.slice(resultCountAfterVoiced);
+    expect(postVoicedResults.length).toBeGreaterThan(0);
+
+    // Skip the transition windows (those still contain voiced samples and
+    // correctly report the residual pitch). A pure-silence window is reached
+    // after 2048/128 = 16 frames of silence. Each frame fires one onResult, so
+    // skip the first 16 post-voiced results and assert the rest are null.
+    const TRANSITION_FRAMES = 2048 / 128; // 16
+    const pureSilenceResults = postVoicedResults.slice(TRANSITION_FRAMES);
+    expect(pureSilenceResults.length).toBeGreaterThan(0);
+    for (const r of pureSilenceResults) {
       expect(r).toBeNull();
     }
   });
