@@ -17,9 +17,9 @@ Self-Made-Singer 是一个**实时声乐训练 Web 应用**。用户打开网页
 ### Validated
 
 - ✓ 通过麦克风实时采集用户演唱的音频信号 — Phase 1（AudioWorklet 在音频渲染线程处理，128-sample 帧转发，AEC/AGC/NS 关闭，安全上下文门 + 幂等 mic 释放）
+- ✓ 对采集到的音频实时进行音高检测 — Phase 2（pitchy 4.1.0 / MPM 引擎，2048-sample 窗口，0.9 clarity 门控；逐帧输出 Hz/置信度/时间戳；SC1–SC4 全部验证，含离线 SC2/SC3 八度错误 corpus 与 PC 端 SC4 <100ms 延迟签字）
 
 ### Active
-- [ ] 对采集到的音频实时进行音高检测（如 YIN/pYIN 等算法）
 - [ ] 将检测到的音高实时可视化为音高曲线
 - [ ] （MVP 之后）将用户音高与目标旋律/音高对比，给出偏高/偏低/正确的即时反馈
 - [ ] 框架预留多种练习模式的扩展接口（音阶练声、跟唱、听音复唱等）
@@ -57,7 +57,7 @@ Self-Made-Singer 是一个**实时声乐训练 Web 应用**。用户打开网页
 | 手势内创建 AudioContext + resume() | 浏览器 autoplay policy 要求 AudioContext 必须由用户手势激活；Phase 1 在 开始 click handler 内懒创建 ctx 并调用 resume() | ✓ 已确立 — Phase 1 |
 | 幂等 releaseMic() 绑定标签隐藏 | 用户切标签/最小化时释放麦克风硬件，无自动恢复；Phase 1 以 createReleaseMic（单次守卫）实现 | ✓ 已确立 — Phase 1 |
 | 安全上下文门（secure-context gate） | 非 HTTPS 非 localhost 的 origin 在加载时即被全屏 overlay 拦截，重定向到 HTTPS | ✓ 已确立 — Phase 1 |
-| 先从音高/音准入手（MPM 首选，pitchy） | 成熟算法、可在浏览器实时运行；MPM 对单声道人声的八度错误率低于自相关 | — Phase 2 实现 |
+| 先从音高/音准入手（MPM 首选，pitchy） | 成熟算法、可在浏览器实时运行；MPM 对单声道人声的八度错误率低于自相关 | ✓ 已确立 — Phase 2（pitchy 4.1.0 MPM，主线程 push/emit，0.9 clarity 门控，SC1–SC4 验证） |
 | 练习模式先留接口不指定具体玩法 | 符合「先搭框架再优化」的思路，三种玩法共享核心管线，把差异点模块化 | — Pending |
 | v1 纯前端、无账号 | 最快出框架，去除后端与认证复杂度；账号与云同步作为后续可扩展项 | — Pending |
 | MVP 成功标准 = 实时音高可视化跑起来 | 这是「应用真的能工作」的最小可信证明，是所有后续功能的基础 | — Phase 2 目标 |
@@ -80,4 +80,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-30 after Phase 1 (audio-pipeline-foundation)*
+*Last updated: 2026-07-01 after Phase 2 (pitch-detection-algorithm)*
