@@ -43,6 +43,15 @@
         <div id="level-bar" class="level-bar" aria-label="实时音量电平">
           <div class="level-bar__fill" id="level-bar-fill"></div>
         </div>
+
+        <!-- Pitch readout (Phase 2 proof-of-life: minimal Hz text only).
+             Driven by PitchDetectorEngine.onResult → PitchReadout.setPitch from
+             inside the rAF tick (CF-05). Shows '—' when no voiced pitch is
+             detected (D-04 — never holds the last value). Note-name + octave +
+             accuracy mark are Phase 3 VIS-02 (deliberately NOT built here). -->
+        <p class="pitch-readout" role="status" aria-live="polite">
+          <span class="pitch-readout__label">音高：</span><span id="pitch-readout">—</span>
+        </p>
       </main>
     </div>
 
