@@ -14,7 +14,7 @@ Self-Made-Singer 是一个纯前端实时声乐训练 Web 应用。核心价值�
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: 音频管线地基（Audio Pipeline Foundation）** - 麦克风采集 + AudioWorklet 离主线程处理 + 手势内 AudioContext 生命周期 + 安全上下文守卫 + 麦克风释放 (completed 2026-06-26)
-- [ ] **Phase 2: 音高检测算法（Pitch-Detection Algorithm）** - 基于 pitchy/MPM 的实时音高检测引擎，逐帧输出 (Hz, 置信度, 时间戳)，满足准确度验收标准
+- [x] **Phase 2: 音高检测算法（Pitch-Detection Algorithm）** - 基于 pitchy/MPM 的实时音高检测引擎，逐帧输出 (Hz, 置信度, 时间戳)，满足准确度验收标准 (completed 2026-06-30)
 - [ ] **Phase 3: 可视化与反馈（Visualization + Feedback）** - Canvas 滚动音高曲线 + 音名/八度显示 + 目标音叠加 + 准/偏高/偏低反馈 + 参考音播放 + 八度误差剔除层
 - [ ] **Phase 4: 练习框架与首个模式（Exercise Framework + First Mode）** - 可插拔 ExerciseMode/TargetProvider/ScoringStrategy 接口 + 端到端可玩的「音高匹配」模式
 - [ ] **Phase 5: 练习闭环与持久化（Practice Loop + Persistence）** - 一键重练 + localStorage 持久化（仅派生数据，向前兼容 schema）
@@ -60,7 +60,7 @@ Plans:
   3. 用户唱一个 10 秒稳态长音时，音高跟踪不出现持续丢音或大幅跳变（基于置信度门控 + 时间平滑的浊音/清音判定）
   4. 在最低规格目标设备上，端到端「唱 → 检测输出」延迟 < 100ms（达成可延迟预算）
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans complete
 
 Plans:
 **Wave 1**
@@ -69,7 +69,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 02-02-PLAN.md — PitchDetectorEngine (pitchy/MPM push→onResult, 0.9 clarity gate D-03/D-04) + SC2/SC3 offline corpus + main.ts end-to-end wiring (Hz DOM readout, rAF-tick integration, SC4 latency probe) + blocking SC4 real-device sign-off checkpoint (AUDIO-03, SC1–SC4)
+- [x] 02-02-PLAN.md — PitchDetectorEngine (pitchy/MPM push→onResult, 0.9 clarity gate D-03/D-04) + SC2/SC3 offline corpus + main.ts end-to-end wiring (Hz DOM readout, rAF-tick integration, SC4 latency probe) + blocking SC4 real-device sign-off checkpoint (AUDIO-03, SC1–SC4)
 
 ### Phase 3: 可视化与反馈（Visualization + Feedback）
 
@@ -160,7 +160,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. 音频管线地基 | 2/2 | Complete    | 2026-06-26 |
-| 2. 音高检测算法 | 1/2 | In Progress|  |
+| 2. 音高检测算法 | 2/2 | Complete   | 2026-06-30 |
 | 3. 可视化与反馈 | 0/TBD | Not started | - |
 | 4. 练习框架与首个模式 | 0/TBD | Not started | - |
 | 5. 练习闭环与持久化 | 0/TBD | Not started | - |
