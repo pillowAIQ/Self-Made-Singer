@@ -31,3 +31,11 @@ pnpm-debug.log*
 *.crt
 *.key
 certs/
+
+# Claude Code / GSD toolchain — personal dev tooling, installed per-machine
+# via npx. Only the project instructions file is tracked.
+.claude/*
+!.claude/CLAUDE.md
+
+# GSD research cache (derived data, regenerable)
+.planning/research/.cache/
