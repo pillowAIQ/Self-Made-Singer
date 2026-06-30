@@ -12,9 +12,12 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "vite": "^8.1.0",
     "typescript": "~6.0.3",
-    "vitest": "^4.1.9",
-    "vite-plugin-mkcert": "^2.1.0"
+    "vite": "^8.1.0",
+    "vite-plugin-mkcert": "^2.1.0",
+    "vitest": "^4.1.9"
+  },
+  "dependencies": {
+    "pitchy": "4.1.0"
   }
 }
