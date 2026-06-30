@@ -60,12 +60,12 @@ Plans:
   3. 用户唱一个 10 秒稳态长音时，音高跟踪不出现持续丢音或大幅跳变（基于置信度门控 + 时间平滑的浊音/清音判定）
   4. 在最低规格目标设备上，端到端「唱 → 检测输出」延迟 < 100ms（达成可延迟预算）
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 02-01-PLAN.md — Pure-fn foundation: RingBuffer (2048-sample O(1) ring buffer, Pitfall-2 prevention) + pitch-utils (cents/octave-error/note-name math for SC2) + install pitchy@4.1.0 (AUDIO-03 foundation)
+- [x] 02-01-PLAN.md — Pure-fn foundation: RingBuffer (2048-sample O(1) ring buffer, Pitfall-2 prevention) + pitch-utils (cents/octave-error/note-name math for SC2) + install pitchy@4.1.0 (AUDIO-03 foundation)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -160,7 +160,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. 音频管线地基 | 2/2 | Complete    | 2026-06-26 |
-| 2. 音高检测算法 | 0/2 | Not started | - |
+| 2. 音高检测算法 | 1/2 | In Progress|  |
 | 3. 可视化与反馈 | 0/TBD | Not started | - |
 | 4. 练习框架与首个模式 | 0/TBD | Not started | - |
 | 5. 练习闭环与持久化 | 0/TBD | Not started | - |
