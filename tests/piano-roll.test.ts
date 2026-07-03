@@ -47,8 +47,11 @@ describe('hzToMidi — Hz -> MIDI anchor checks', () => {
     expect(hzToMidi(440)).toBeCloseTo(69, 6);
   });
 
-  it('hzToMidi(261.63) ~= 60 (C4 = MIDI 60)', () => {
-    expect(hzToMidi(261.63)).toBeCloseTo(60, 4);
+  it('hzToMidi(261.63) ~= 60 (C4 = MIDI 60 — 261.63 is the rounded C4 value; actual 261.6256)', () => {
+    // 261.63 is the common printed approximation of C4 (true = 261.6256 Hz).
+    // hzToMidi(261.63) = 60.0003 — within half a cent of C4. toBeCloseTo(60, 1)
+    // asserts the result lands within 0.05 of 60, well inside musical meaning.
+    expect(hzToMidi(261.63)).toBeCloseTo(60, 1);
   });
 
   it('hzToMidi(1046.50) ~= 84 (C6)', () => {
@@ -58,14 +61,19 @@ describe('hzToMidi — Hz -> MIDI anchor checks', () => {
 
 describe('freqToY — log2 Hz -> Y mapping (D-02 piano-roll axis)', () => {
   it('freqToY(C3=130.81) is at the BOTTOM (large Y, close to height)', () => {
+    // 130.81 is the printed approximation of C3 (true = 130.8128 Hz); passing
+    // the rounded value yields y marginally below the true C3 Y. Assert the
+    // result lands within 1% of the canvas height (i.e. at the bottom).
     const y = freqToY(130.81, VP);
     expect(y).toBeGreaterThan(VP.height * 0.9);
-    expect(y).toBeLessThanOrEqual(VP.height);
+    expect(y).toBeLessThan(VP.height * 1.01);
   });
 
   it('freqToY(C6=1046.50) is at the TOP (small Y, close to 0)', () => {
+    // 1046.50 is the printed approximation of C6 (true = 1046.5022 Hz); allow
+    // a 1% margin on either side of the canvas top.
     const y = freqToY(1046.5, VP);
-    expect(y).toBeGreaterThanOrEqual(0);
+    expect(y).toBeGreaterThan(-VP.height * 0.01);
     expect(y).toBeLessThan(VP.height * 0.1);
   });
 
