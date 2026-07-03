@@ -85,11 +85,11 @@ Plans:
   4. 当目标音高存在时，应用在曲线上叠加目标线，并用颜色区分「准了 / 偏高 / 偏低」，反馈在被显示之前先经过八度误差剔除（VIS-04：避免把正确的音误判为错误）
   5. 在静音或噪声场景下，可视化不出现明显的鬼点/抖动（依赖 Phase 2 的门控 + 本阶段平滑）
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 **Wave 1**
 
-- [ ] 03-01-PLAN.md — Pure-fn foundation: OctaveSuppressor (VIS-04 / D-08 median-of-5 + Phase 2 isOctaveError reuse) + PitchResultBuffer (VIS-01 / D-03 10s window + D-04 null-gap retention + Pitfall 7 cap=512) + piano-roll (VIS-01 / D-02 log2 Hz→Y C3..C6) + feedback-color (VIS-03 / D-06 color boundaries) + pitch-readout VIS-02 upgrade
+- [x] 03-01-PLAN.md — Pure-fn foundation: OctaveSuppressor (VIS-04 / D-08 median-of-5 + Phase 2 isOctaveError reuse) + PitchResultBuffer (VIS-01 / D-03 10s window + D-04 null-gap retention + Pitfall 7 cap=512) + piano-roll (VIS-01 / D-02 log2 Hz→Y C3..C6) + feedback-color (VIS-03 / D-06 color boundaries) + pitch-readout VIS-02 upgrade
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -163,7 +163,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. 音频管线地基 | 2/2 | Complete    | 2026-06-26 |
 | 2. 音高检测算法 | 2/2 | Complete    | 2026-06-30 |
-| 3. 可视化与反馈 | 0/2 | Not started | - |
+| 3. 可视化与反馈 | 1/2 | In Progress|  |
 | 4. 练习框架与首个模式 | 0/TBD | Not started | - |
 | 5. 练习闭环与持久化 | 0/TBD | Not started | - |
 | 6. 移动/权限 UX 与加固 | 0/TBD | Not started | - |
