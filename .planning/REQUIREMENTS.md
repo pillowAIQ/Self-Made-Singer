@@ -18,11 +18,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Visualization & Feedback（可视化与反馈）
 
-- [ ] **VIS-01**: 应用通过 Canvas + requestAnimationFrame 实时滚动绘制用户音高曲线（从主线程外的环形缓冲读取，不阻塞音频）
-- [ ] **VIS-02**: 应用实时显示当前唱到的音名与八度（如 C4、F#5）
-- [ ] **VIS-03**: 应用在音高曲线上叠加目标音高线，并用颜色区分「准了 / 偏高 / 偏低」
-- [ ] **VIS-04**: 应用在把检测结果用于反馈之前，先做八度误差剔除（避免把正确的音误判为错误）
-- [ ] **VIS-05**: 用户可触发参考音播放（Web Audio 振荡器），辅助找准目标音高
+- [x] **VIS-01**: 应用通过 Canvas + requestAnimationFrame 实时滚动绘制用户音高曲线（从主线程外的环形缓冲读取，不阻塞音频）
+- [x] **VIS-02**: 应用实时显示当前唱到的音名与八度（如 C4、F#5）
+- [x] **VIS-03**: 应用在音高曲线上叠加目标音高线，并用颜色区分「准了 / 偏高 / 偏低」
+- [x] **VIS-04**: 应用在把检测结果用于反馈之前，先做八度误差剔除（避免把正确的音误判为错误）
+- [x] **VIS-05**: 用户可触发参考音播放（Web Audio 振荡器），辅助找准目标音高
 
 ### Exercise Framework & Mode（练习框架与练习模式）
 
@@ -93,11 +93,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUDIO-04 | Phase 1 | Complete |
 | AUDIO-05 | Phase 1 | Complete |
 | AUDIO-06 | Phase 1 | Complete |
-| VIS-01 | Phase 3 | Pending |
-| VIS-02 | Phase 3 | Pending |
-| VIS-03 | Phase 3 | Pending |
-| VIS-04 | Phase 3 | Pending |
-| VIS-05 | Phase 3 | Pending |
+| VIS-01 | Phase 3 | Complete |
+| VIS-02 | Phase 3 | Complete |
+| VIS-03 | Phase 3 | Complete |
+| VIS-04 | Phase 3 | Complete |
+| VIS-05 | Phase 3 | Complete |
 | EXER-01 | Phase 4 | Pending |
 | EXER-02 | Phase 4 | Pending |
 | LOOP-01 | Phase 5 | Pending |
