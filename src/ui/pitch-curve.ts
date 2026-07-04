@@ -8,8 +8,9 @@
 // that drains the audio frame queue (RESEARCH §Pitfall 1 / T-03-06 guard).
 //
 // Per CLAUDE.md "What NOT to Use": the streaming curve is rendered with Canvas
-// 2D. No declarative vector markup, no third-party chart libs, no WebGL — the
-// forbidden-tech axis is enforced by the absence of those imports here.
+// 2D. No declarative vector markup, no third-party chart libs, no GPU-accelerated
+// 3D surface — the forbidden-tech axis is enforced by the absence of those
+// imports here.
 //
 // Design honored (see 03-CONTEXT.md / 03-RESEARCH.md):
 //   - D-01 (right→left scroll): new data enters from the RIGHT (x ≈ w) and
