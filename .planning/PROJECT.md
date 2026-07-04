@@ -19,12 +19,12 @@ Self-Made-Singer 是一个**实时声乐训练 Web 应用**。用户打开网页
 - ✓ 通过麦克风实时采集用户演唱的音频信号 — Phase 1（AudioWorklet 在音频渲染线程处理，128-sample 帧转发，AEC/AGC/NS 关闭，安全上下文门 + 幂等 mic 释放）
 - ✓ 对采集到的音频实时进行音高检测 — Phase 2（pitchy 4.1.0 / MPM 引擎，2048-sample 窗口，0.9 clarity 门控；逐帧输出 Hz/置信度/时间戳；SC1–SC4 全部验证，含离线 SC2/SC3 八度错误 corpus 与 PC 端 SC4 <100ms 延迟签字）
 - ✓ 实时可视化 + 反馈层 — Phase 3（Canvas 2D 滚动音高曲线 + 钢琴卷帘网格，单 rAF 重绘；PitchResultBuffer 10s 环形缓冲；OctaveSuppressor median-of-5 八度剔除 [Pitfall 8：suppress→buffer 顺序]；音名/八度读数 VIS-02；目标线叠加 + 准/偏高/偏低颜色反馈 VIS-03/D-06；ReferenceToneControl click-free 正弦参考音 VIS-05；VIS-01..05 全部验证，含 SC5 真人声真机签收）
+- ✓ 可插拔练习框架 + 端到端可玩「音高匹配」模式 — Phase 4（ExerciseMode / TargetProvider / ScoringStrategy 可插拔接口，D-16 最小接口 + PitchMatchMode 单真实实现验证 SC2；单目标 A4 静默匹配 D-03；准确率 % + 分级实时滚动 D-09/D-10；onResult 链 mode.tick 消费八度剔除后结果 SC3；中断作废 / 回自由态 D-07/D-08；EXER-01/02 全部验证，含 SC1/SC3 真人声真机签收）
 
 ### Active
-- [ ] 将用户音高与目标旋律对比并给出得分（单音参考音的准/偏高/偏低对比已在 Phase 3 VIS-03 验证；完整旋律对比 + 评分逻辑留 Phase 4）
-- [ ] 框架预留多种练习模式的扩展接口（音阶练声、跟唱、听音复唱等）
-- [ ] 练习结果可在浏览器本地保存（localStorage）
-- [ ] 用户可反复练习同一内容直到满意
+- [ ] 完整旋律 / 序列目标对比 + 多练习模式扩展（音阶练声、跟唱、听音复唱等 — 单目标音高匹配评分已在 Phase 4 EXER-02 验证，序列目标 / 多模式留 v1.x EXER-03+）
+- [ ] 练习结果可在浏览器本地保存（localStorage） — Phase 5 PERS-01/02
+- [ ] 用户可一键重练同一内容直到满意 — Phase 5 LOOP-01
 
 ### Out of Scope
 
@@ -80,4 +80,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-04 after Phase 3 (visualization-feedback) — MVP 核心价值「实时音高可视化跑起来」达成*
+*Last updated: 2026-07-04 after Phase 4 (exercise-framework + first mode) — 「音高匹配」练习模式端到端可玩，可插拔练习框架接口（ExerciseMode / TargetProvider / ScoringStrategy）就位*
