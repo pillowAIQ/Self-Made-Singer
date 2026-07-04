@@ -2,13 +2,13 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 04
-current_phase_name: 练习框架与首个模式（Exercise Framework + First Mode）
-status: ready-to-verify
+current_phase: 5
+current_phase_name: 练习闭环与持久化（Practice Loop + Persistence）
+status: verifying
 stopped_at: Phase 4 plans complete (2/2), SC1/SC3 signed off, ready to verify
-last_updated: "2026-07-04T14:09:18.998Z"
+last_updated: "2026-07-04T14:19:52.336Z"
 last_activity: 2026-07-04
-last_activity_desc: 04-02 complete — Task 3 SC1/SC3 device sign-off APPROVED
+last_activity_desc: Phase 4 complete, transitioned to Phase 5
 progress:
   total_phases: 6
   completed_phases: 4
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-07-04)
 
 ## Current Position
 
-Phase: 04 (练习框架与首个模式（Exercise Framework + First Mode）) — PLANS COMPLETE, READY TO VERIFY
-Plan: 2 of 2 (04-02 — Tasks 1-3 complete; SC1/SC3 sign-off APPROVED)
+Phase: 5 — 练习闭环与持久化（Practice Loop + Persistence）
+Plan: Not started
 Status: Phase 4 plans complete, SC1/SC3 real-voice sign-off passed, ready to verify
-Last activity: 2026-07-04 — 04-02 complete (Task 3 SC1/SC3 device sign-off APPROVED)
+Last activity: 2026-07-04 — Phase 4 complete, transitioned to Phase 5
 
 Progress: [██████████] 100% of plans shipped (8/8 across Phases 1-4)
 
@@ -39,7 +39,7 @@ Progress: [██████████] 100% of plans shipped (8/8 across Pha
 
 **Velocity:**
 
-- Total plans completed: 6
+- Total plans completed: 8
 - Average duration: — min
 - Total execution time: 0 hours
 
@@ -50,6 +50,7 @@ Progress: [██████████] 100% of plans shipped (8/8 across Pha
 | 01 | 2 | - | - |
 | 02 | 2 | - | - |
 | 03 | 2 | - | - |
+| 4 | 2 | - | - |
 
 **Recent Trend:**
 

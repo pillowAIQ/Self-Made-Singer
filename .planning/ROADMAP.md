@@ -169,7 +169,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. 音频管线地基 | 2/2 | Complete    | 2026-06-26 |
 | 2. 音高检测算法 | 2/2 | Complete    | 2026-06-30 |
 | 3. 可视化与反馈 | 2/2 | Complete    | 2026-07-04 |
-| 4. 练习框架与首个模式 | 2/2 | Complete   | 2026-07-04 |
+| 4. 练习框架与首个模式 | 2/2 | Complete    | 2026-07-04 |
 | 5. 练习闭环与持久化 | 0/TBD | Not started | - |
 | 6. 移动/权限 UX 与加固 | 0/TBD | Not started | - |
 

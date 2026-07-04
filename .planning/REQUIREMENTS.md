@@ -27,7 +27,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Exercise Framework & Mode（练习框架与练习模式）
 
 - [x] **EXER-01**: 应用提供可插拔的练习框架接口（ExerciseMode / TargetProvider / ScoringStrategy），使新增模式无需改动核心管线
-- [ ] **EXER-02**: 用户可进行「音高匹配」练习模式：系统给出目标音 → 用户跟唱 → 实时对比 → 给出准/偏高/偏低反馈 → 给出得分（端到端可玩）
+- [x] **EXER-02**: 用户可进行「音高匹配」练习模式：系统给出目标音 → 用户跟唱 → 实时对比 → 给出准/偏高/偏低反馈 → 给出得分（端到端可玩）
 
 ### Practice Loop & Persistence（练习闭环与数据）
 
@@ -99,7 +99,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | VIS-04 | Phase 3 | Complete |
 | VIS-05 | Phase 3 | Complete |
 | EXER-01 | Phase 4 | Complete |
-| EXER-02 | Phase 4 | Pending |
+| EXER-02 | Phase 4 | Complete |
 | LOOP-01 | Phase 5 | Pending |
 | PERS-01 | Phase 5 | Pending |
 | PERS-02 | Phase 5 | Pending |
