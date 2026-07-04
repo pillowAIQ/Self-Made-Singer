@@ -49,8 +49,38 @@ function makeResult(pitch: number, time: number): PitchResult {
  * per-segment color regression (we must know which color was active when each
  * sub-path was stroked).
  */
+/** A vi.fn mock method. */
+type MockFn = ReturnType<typeof vi.fn>;
+
+/**
+ * The mock 2D context surface. Every method PitchCurve touches is a vi.fn;
+ * every style property is a plain mutable field.
+ */
+interface MockCtxSurface {
+  clearRect: MockFn;
+  fillRect: MockFn;
+  beginPath: MockFn;
+  closePath: MockFn;
+  moveTo: MockFn;
+  lineTo: MockFn;
+  stroke: MockFn;
+  fillText: MockFn;
+  save: MockFn;
+  restore: MockFn;
+  setLineDash: MockFn;
+  setTransform: MockFn;
+  strokeStyle: string;
+  fillStyle: string;
+  lineWidth: number;
+  lineJoin: string;
+  lineCap: string;
+  font: string;
+  textBaseline: string;
+  textAlign: string;
+}
+
 interface MockCtx {
-  ctx: Record<string, unknown>;
+  ctx: MockCtxSurface;
   strokeStyleSequence: string[];
   fillStyleSequence: string[];
   strokeStyle: string;
@@ -60,13 +90,6 @@ interface MockCtx {
 function makeMockCtx(): MockCtx {
   const strokeStyleSequence: string[] = [];
   const fillStyleSequence: string[] = [];
-  const stroke = vi.fn(() => {
-    // Record the strokeStyle active at the moment of THIS stroke() call.
-    strokeStyleSequence.push(mock.strokeStyle);
-  });
-  const fillText = vi.fn(() => {
-    fillStyleSequence.push(mock.fillStyle);
-  });
   const mock = {
     clearRect: vi.fn(),
     fillRect: vi.fn(),
@@ -74,8 +97,13 @@ function makeMockCtx(): MockCtx {
     closePath: vi.fn(),
     moveTo: vi.fn(),
     lineTo: vi.fn(),
-    stroke,
-    fillText,
+    stroke: vi.fn(() => {
+      // Record the strokeStyle active at the moment of THIS stroke() call.
+      strokeStyleSequence.push(mock.strokeStyle);
+    }),
+    fillText: vi.fn(() => {
+      fillStyleSequence.push(mock.fillStyle);
+    }),
     save: vi.fn(),
     restore: vi.fn(),
     setLineDash: vi.fn(),
@@ -88,7 +116,7 @@ function makeMockCtx(): MockCtx {
     font: '10px sans-serif',
     textBaseline: 'alphabetic',
     textAlign: 'start',
-  };
+  } as MockCtxSurface;
   return {
     ctx: mock,
     strokeStyleSequence,
