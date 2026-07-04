@@ -5,8 +5,8 @@ milestone_name: milestone
 current_phase: 5
 current_phase_name: 练习闭环与持久化（Practice Loop + Persistence）
 status: verifying
-stopped_at: Phase 4 plans complete (2/2), SC1/SC3 signed off, ready to verify
-last_updated: "2026-07-04T14:19:52.336Z"
+stopped_at: Phase 5 context gathered
+last_updated: "2026-07-04T16:32:41.642Z"
 last_activity: 2026-07-04
 last_activity_desc: Phase 4 complete, transitioned to Phase 5
 progress:
@@ -116,6 +116,6 @@ Items acknowledged and carried forward (v1.x / v2, NOT in v1 roadmap):
 
 ## Session Continuity
 
-Last session: 2026-07-04T14:08:47.256Z
-Stopped at: Phase 4 plans complete (2/2), SC1/SC3 signed off, ready to verify
-Resume file: .planning/phases/04-exercise-framework-first-mode/04-02-SUMMARY.md
+Last session: 2026-07-04T16:32:41.636Z
+Stopped at: Phase 5 context gathered
+Resume file: .planning/phases/05-practice-loop-persistence/05-CONTEXT.md
