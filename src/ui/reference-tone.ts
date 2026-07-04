@@ -26,8 +26,14 @@
 // (#osc / #gain cells), idempotency guard inside stopInternal (the release.ts
 // `if (released) return;` analog), defensive clamp on user input.
 
-/** Reference tuning: A4 = 440Hz (ISO 16 standard). */
-const A4_HZ = 440;
+/**
+ * Reference tuning: A4 = 440Hz (ISO 16 standard).
+ *
+ * Also imported by src/exercise/target-provider.ts as the single source of
+ * truth for A4 since Phase 4 (D-13) — the exercise target and the free-mode
+ * reference tone share this constant so they cannot drift.
+ */
+export const A4_HZ = 440;
 /** MIDI note number of A4 (the anchor for the MIDI ↔ frequency map). */
 const MIDI_A4 = 69;
 /** Default amplitude (D-10 — sine wave at 0.3 amplitude). */
