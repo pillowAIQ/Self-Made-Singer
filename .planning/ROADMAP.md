@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: 音频管线地基（Audio Pipeline Foundation）** - 麦克风采集 + AudioWorklet 离主线程处理 + 手势内 AudioContext 生命周期 + 安全上下文守卫 + 麦克风释放 (completed 2026-06-26)
 - [x] **Phase 2: 音高检测算法（Pitch-Detection Algorithm）** - 基于 pitchy/MPM 的实时音高检测引擎，逐帧输出 (Hz, 置信度, 时间戳)，满足准确度验收标准 (completed 2026-06-30)
-- [ ] **Phase 3: 可视化与反馈（Visualization + Feedback）** - Canvas 滚动音高曲线 + 音名/八度显示 + 目标音叠加 + 准/偏高/偏低反馈 + 参考音播放 + 八度误差剔除层
+- [x] **Phase 3: 可视化与反馈（Visualization + Feedback）** - Canvas 滚动音高曲线 + 音名/八度显示 + 目标音叠加 + 准/偏高/偏低反馈 + 参考音播放 + 八度误差剔除层 (completed 2026-07-04)
 - [ ] **Phase 4: 练习框架与首个模式（Exercise Framework + First Mode）** - 可插拔 ExerciseMode/TargetProvider/ScoringStrategy 接口 + 端到端可玩的「音高匹配」模式
 - [ ] **Phase 5: 练习闭环与持久化（Practice Loop + Persistence）** - 一键重练 + localStorage 持久化（仅派生数据，向前兼容 schema）
 - [ ] **Phase 6: 移动/权限 UX 与加固（Mobile/Permission UX + Polish）** - 权限引导页 + NotAllowedError 恢复指引 + iOS Safari 加固 + HTTPS 部署配置 + 跨浏览器一致性
@@ -85,7 +85,7 @@ Plans:
   4. 当目标音高存在时，应用在曲线上叠加目标线，并用颜色区分「准了 / 偏高 / 偏低」，反馈在被显示之前先经过八度误差剔除（VIS-04：避免把正确的音误判为错误）
   5. 在静音或噪声场景下，可视化不出现明显的鬼点/抖动（依赖 Phase 2 的门控 + 本阶段平滑）
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans complete
 
 **Wave 1**
 
@@ -93,7 +93,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 03-02-PLAN.md — Integration + human sign-off: PitchCurve Canvas driver (VIS-01/VIS-03) + ReferenceToneControl (VIS-05 / D-09/D-10/D-11 click-free sine) + AudioPipelineHandle.ctx extension (planner decision) + main.ts startRafLoop wiring (CF-06 — suppressor→buffer→redraw in same tick, Pitfall 8 ordering) + index.html canvas + reference controls + blocking SC5 real-voice visual sign-off
+- [x] 03-02-PLAN.md — Integration + human sign-off: PitchCurve Canvas driver (VIS-01/VIS-03) + ReferenceToneControl (VIS-05 / D-09/D-10/D-11 click-free sine) + AudioPipelineHandle.ctx extension (planner decision) + main.ts startRafLoop wiring (CF-06 — suppressor→buffer→redraw in same tick, Pitfall 8 ordering) + index.html canvas + reference controls + blocking SC5 real-voice visual sign-off
 
 ### Phase 4: 练习框架与首个模式（Exercise Framework + First Mode）
 
@@ -163,7 +163,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. 音频管线地基 | 2/2 | Complete    | 2026-06-26 |
 | 2. 音高检测算法 | 2/2 | Complete    | 2026-06-30 |
-| 3. 可视化与反馈 | 1/2 | In Progress|  |
+| 3. 可视化与反馈 | 2/2 | Complete   | 2026-07-04 |
 | 4. 练习框架与首个模式 | 0/TBD | Not started | - |
 | 5. 练习闭环与持久化 | 0/TBD | Not started | - |
 | 6. 移动/权限 UX 与加固 | 0/TBD | Not started | - |
