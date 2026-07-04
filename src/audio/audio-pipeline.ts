@@ -40,6 +40,14 @@ export interface AudioPipelineHandle {
   /** The AudioContext's sample rate — never hardcoded (CF-04). */
   readonly sampleRate: number;
   /**
+   * The gesture-created AudioContext. Phase 3 Plan 02 exposes this so the
+   * reference-tone OscillatorNode+GainNode can be hosted on the same context
+   * as the mic capture graph (RESEARCH §Open Question A5 — reuse, don't spawn
+   * a second context). The ctx lifecycle is still owned here: created in
+   * start(), closed in releaseMic(). Phase 3 only READS it.
+   */
+  readonly ctx: AudioContext;
+  /**
    * Frame queue. The UI drains this on a requestAnimationFrame tick and
    * computes RMS per frame. Never write to the DOM from inside onmessage.
    */
@@ -143,7 +151,7 @@ export class AudioPipeline {
     this.#releaseHooks = null;
     this.buildReleaseMic();
 
-    return { sampleRate, frameQueue, stream };
+    return { sampleRate, ctx, frameQueue, stream };
   }
 
   /**
