@@ -47,8 +47,20 @@ import { PitchReadout } from './ui/pitch-readout';
 import { OctaveSuppressor } from './audio/pitch/octave-suppressor';
 import { PitchResultBuffer } from './audio/pitch/pitch-result-buffer';
 import { PitchCurve } from './ui/pitch-curve';
-import { ReferenceToneControl } from './ui/reference-tone';
+import { A4_HZ, ReferenceToneControl } from './ui/reference-tone';
 import { StatusText, errorToStatusText, setStatus } from './ui/status';
+// Phase 4 EXER-01 / EXER-02 — exercise framework integration. The pure-logic
+// interfaces (TargetProvider / ScoringStrategy / ExerciseMode) and their single
+// real implementations (ConstantTargetProvider / AccuracyScorer / the EXER-01
+// practice state machine — see import below) come from 04-01;
+// ScoreDisplay is the 04-02 Task 1 DOM driver.
+// A4_HZ is the single source of truth for A4 (free-mode reference tone AND
+// exercise target — planner open-decision 5 option A — one-line Wave 1 export).
+import { ConstantTargetProvider } from './exercise/target-provider';
+import { AccuracyScorer } from './exercise/scoring-strategy';
+import { PitchMatchMode, DEFAULT_DURATION_SEC } from './exercise/exercise-mode';
+import type { ExerciseMode } from './exercise/exercise-mode';
+import { ScoreDisplay } from './ui/score-display';
 
 const TOGGLE_START_LABEL = '开始';
 const TOGGLE_STOP_LABEL = '停止';
@@ -58,6 +70,24 @@ const REFERENCE_TOGGLE_PLAY_LABEL = '播放参考音';
 const REFERENCE_TOGGLE_STOP_LABEL = '停止参考音';
 /** Status prompt when the user clicks the toggle without selecting a note. */
 const STATUS_PICK_NOTE_FIRST = '请先选择一个参考音';
+/**
+ * Phase 4 EXER-02 practice-toggle label while no practice is running (D-05 —
+ * the button is disabled until the mic starts; this is the idle/clear label).
+ * CF-08 Chinese UI string (mirror TOGGLE_START_LABEL:53 + REFERENCE_TOGGLE_PLAY_LABEL:56).
+ */
+const PRACTICE_TOGGLE_START_LABEL = '开始练习';
+/**
+ * Phase 4 EXER-02 practice-toggle label WHILE a practice is running (D-06 —
+ * gives the user a manual early-exit alongside the auto-finish at 10s).
+ * CF-08 Chinese UI string.
+ */
+const PRACTICE_TOGGLE_STOP_LABEL = '结束练习';
+/**
+ * Phase 4 EXER-02 status prompt when the user clicks 开始练习 without an
+ * active mic (D-05 — practice is an overlay layer on top of mic capture).
+ * CF-08 Chinese UI string.
+ */
+const STATUS_PRACTICE_NEEDS_MIC = '请先开始采集再练习';
 /**
  * D-11 note-selector subset: the natural notes C3..C5. The full chromatic C3..C6
  * (36 buttons) would clutter the UI; this 11-note natural subset covers the
@@ -84,6 +114,10 @@ interface AppState {
   pitchCurve: PitchCurve | null;
   /** Phase 3 VIS-05 reference tone control. Only alive while mic is capturing. */
   referenceTone: ReferenceToneControl | null;
+  /** Phase 4 EXER-01 exercise-mode state machine. Null in idle state; constructed in startCapture. */
+  exerciseMode: ExerciseMode | null;
+  /** Phase 4 EXER-02 DOM score display. Null in idle state; constructed in startCapture. */
+  scoreDisplay: ScoreDisplay | null;
   /** Pre-allocated scratch array for buffer.snapshotInto (zero-alloc contract). */
   snapBuf: (PitchResult | null)[] | null;
 }
@@ -98,6 +132,8 @@ function createIdleState(): AppState {
     buffer: null,
     pitchCurve: null,
     referenceTone: null,
+    exerciseMode: null,
+    scoreDisplay: null,
     snapBuf: null,
   };
 }
@@ -138,6 +174,30 @@ let state: AppState = createIdleState();
  */
 let wasCapturing = false;
 
+/**
+ * Phase 4 EXER-02 — true between startPractice() and either the rAF tick's
+ * isFinished branch firing (10s elapsed, D-06) or releaseMicKeepCaptureFlag
+ * running (D-07 abort). Gates the rolling-score + countdown block in the rAF
+ * tick so free-mode ticks (no practice active) skip the ScoreDisplay writes
+ * (D-08 — return to free mode).
+ */
+let practiceActive = false;
+
+/**
+ * Phase 4 EXER-02 — handle.ctx.currentTime captured at startPractice() (CF-04 —
+ * same time axis as PitchResult.time and as exerciseMode.start's startTime).
+ * Used by the rAF tick to compute the rolling countdown.
+ */
+let practiceStartTime = 0;
+
+/**
+ * Phase 4 EXER-02 — current practice duration in seconds. Defaults to
+ * DEFAULT_DURATION_SEC (10, D-06). Stored as a mutable cell (mirror the
+ * wasCapturing pattern) so a future configurable-duration mode can flip it
+ * without touching the constant.
+ */
+let exerciseModeDuration = DEFAULT_DURATION_SEC;
+
 function getElements(): {
   toggle: HTMLButtonElement;
   status: HTMLParagraphElement;
@@ -146,6 +206,14 @@ function getElements(): {
   pitchCanvas: HTMLCanvasElement;
   referenceToggle: HTMLButtonElement;
   noteSelector: HTMLDivElement;
+  /** Phase 4 EXER-02 — the 开始练习 / 结束练习 toggle. */
+  practiceToggle: HTMLButtonElement;
+  /** Phase 4 EXER-02 — accuracy slot ('准确率：N%'). */
+  scoreAccuracy: HTMLElement;
+  /** Phase 4 EXER-02 — grade slot (Chinese union label). */
+  scoreGrade: HTMLElement;
+  /** Phase 4 EXER-02 — countdown slot (integer / '—' / '完成'). */
+  practiceCountdown: HTMLElement;
 } {
   const toggle = document.getElementById('toggle');
   const status = document.getElementById('status');
@@ -154,6 +222,10 @@ function getElements(): {
   const pitchCanvas = document.getElementById('pitch-curve');
   const referenceToggle = document.getElementById('reference-toggle');
   const noteSelector = document.getElementById('note-selector');
+  const practiceToggle = document.getElementById('practice-toggle');
+  const scoreAccuracy = document.getElementById('score-accuracy');
+  const scoreGrade = document.getElementById('score-grade');
+  const practiceCountdown = document.getElementById('practice-countdown');
   if (
     !toggle ||
     !status ||
@@ -161,10 +233,14 @@ function getElements(): {
     !pitchReadout ||
     !pitchCanvas ||
     !referenceToggle ||
-    !noteSelector
+    !noteSelector ||
+    !practiceToggle ||
+    !scoreAccuracy ||
+    !scoreGrade ||
+    !practiceCountdown
   ) {
     throw new Error(
-      'Required DOM elements (#toggle, #status, #level-bar-fill, #pitch-readout, #pitch-curve, #reference-toggle, #note-selector) missing',
+      'Required DOM elements (#toggle, #status, #level-bar-fill, #pitch-readout, #pitch-curve, #reference-toggle, #note-selector, #practice-toggle, #score-accuracy, #score-grade, #practice-countdown) missing',
     );
   }
   return {
@@ -175,6 +251,10 @@ function getElements(): {
     pitchCanvas: pitchCanvas as HTMLCanvasElement,
     referenceToggle: referenceToggle as HTMLButtonElement,
     noteSelector: noteSelector as HTMLDivElement,
+    practiceToggle: practiceToggle as HTMLButtonElement,
+    scoreAccuracy: scoreAccuracy as HTMLElement,
+    scoreGrade: scoreGrade as HTMLElement,
+    practiceCountdown: practiceCountdown as HTMLElement,
   };
 }
 
@@ -215,6 +295,22 @@ function startRafLoop(
   buffer: PitchResultBuffer,
   pitchCurve: PitchCurve,
   snapBuf: (PitchResult | null)[],
+  /**
+   * Phase 4 EXER-01 — the practice state machine. main.ts calls
+   * exerciseMode.tick (inside the onResult chain) and exerciseMode.isFinished
+   * (inside this tick body) UNCONDITIONALLY; the practice mode's own
+   * `if (!running) return;` keeps free-mode ticks a no-op (EXER-01 / Pitfall 1
+   * — main.ts never branches on the concrete subclass).
+   */
+  exerciseMode: ExerciseMode,
+  /** Phase 4 EXER-02 — the DOM score display driven from this same tick (CF-06). */
+  scoreDisplay: ScoreDisplay,
+  /**
+   * Phase 4 EXER-02 — needed by the isFinished branch to call
+   * enableReferenceControls(els) (D-03 — re-enable the reference-toggle +
+   * note-selector when the practice ends).
+   */
+  els: ReturnType<typeof getElements>,
 ): number {
   const tick = () => {
     let latestRms = 0;
@@ -233,6 +329,9 @@ function startRafLoop(
         // suppressor.process → buffer.append INSIDE this push call — so by the
         // time the while-drain completes, the buffer holds every result emitted
         // this tick. Pitfall 8 ordering: suppression BEFORE append.
+        // Phase 4 EXER-02: onResult ALSO calls exerciseMode.tick(suppressed.time,
+        // suppressed) AFTER buffer.append and BEFORE readout.setPitch — see the
+        // callback body in startCapture (Pitfall 8 / SC3 path).
         if (probe) probe.t0 = performance.now();
         engine.push(frame);
       }
@@ -240,11 +339,53 @@ function startRafLoop(
     if (sawFrame) {
       levelBar.setLevel(rmsToLevel(latestRms));
     }
+    // Phase 4 EXER-02 (CF-04): pull nowTime up so the practice blocks AND the
+    // existing snapshot redraw share the SAME timestamp (single ctx.currentTime
+    // read per tick — the AudioContext's wall-clock is the same axis
+    // PitchResult.time, exerciseMode.start, and exerciseMode.isFinished use).
+    const nowTime = handle.ctx.currentTime;
+
+    // Phase 4 EXER-02 (CF-06 single rAF): real-time rolling score + countdown.
+    // Runs on the SAME rAF tick as the visualization; gated by practiceActive
+    // so free-mode ticks skip the ScoreDisplay writes (D-08 return to free mode).
+    if (practiceActive && exerciseMode && scoreDisplay) {
+      scoreDisplay.setScore(exerciseMode.getResult()); // D-10 — rolling accuracy + grade
+      // D-06 countdown (Pitfall 10 — the display may briefly show — at the 0
+      // boundary before isFinished fires; this is expected, not a bug).
+      const remaining = Math.max(
+        0,
+        Math.ceil(exerciseModeDuration - (nowTime - practiceStartTime)),
+      );
+      scoreDisplay.setCountdown(remaining);
+    }
+
+    // Phase 4 EXER-02 (Pitfall 4 — getResult BEFORE reset; D-08 return to free
+    // mode; D-03 re-enable reference controls; open-decision 1 clear target
+    // line). Polled every tick; fires exactly once at the 10s boundary.
+    if (practiceActive && exerciseMode && exerciseMode.isFinished(nowTime)) {
+      // Pitfall 4: read the frozen score BEFORE zeroing the state — a
+      // reset-then-getResult sequence would read 0/采样不足 and freeze the
+      // wrong value (T-04-07 / SC3 regression).
+      const finalScore = exerciseMode.getResult();
+      exerciseMode.reset();
+      // D-08 / open-decision 1 — clear the dashed target line back to neutral
+      // gray (mirror referenceTone.onTargetChange(null)).
+      pitchCurve.setTarget(null);
+      // D-03 — re-enable the reference toggle + note-selector buttons (they
+      // were disabled by startPractice's disableReferenceControls).
+      enableReferenceControls(els);
+      // D-08 — freeze the display + flip the countdown slot to '完成'.
+      scoreDisplay.setFinal(finalScore);
+      // D-08 — return to free mode: the rAF tick stops writing the display
+      // until the next startPractice. The mic stays ON; the curve keeps
+      // scrolling (the user can click 开始练习 again to re-practice the same A4).
+      practiceActive = false;
+    }
+
     // Phase 3 Plan 02 (CF-06): Canvas redraw runs ONCE per tick AFTER the
     // while-drain, on the SAME rAF loop — never a second rAF, never a
     // fixed-interval timer. handle.ctx.currentTime is the wall-clock axis the
     // buffer's time-based eviction uses.
-    const nowTime = handle.ctx.currentTime;
     const n = buffer.snapshotInto(snapBuf, nowTime);
     pitchCurve.redraw(snapBuf.slice(0, n), nowTime);
     state.rafId = requestAnimationFrame(tick);
@@ -313,6 +454,21 @@ async function startCapture(
       // Pitfall 8: suppress FIRST, then append — visualization reads post-suppression.
       const suppressed = suppressor.process(r);
       buffer.append(suppressed);
+      // Phase 4 EXER-02 NEW (Pitfall 8 / SC3): exerciseMode.tick consumes the
+      // SAME POST-suppression result the buffer just appended — the score and
+      // the curve color are computed from identical input. The ordering
+      // (suppress → buffer.append → mode.tick → readout.setPitch) is what
+      // makes SC3 true; never swap. mode.tick is a no-op when no practice is
+      // running (EXER-01 / Pitfall 1 — the running flag is the only branch),
+      // so the optional-chain + unconditional call is safe in free mode.
+      //
+      // CF-04 time axis: for voiced results use the detection timestamp
+      // (suppressed.time, same axis as PitchResult.time); for null results
+      // fall back to handle.ctx.currentTime so the mode still has a valid time
+      // input for provider.getTarget(time). The constant provider ignores
+      // time (D-01), but a future SequenceTargetProvider would need it.
+      const tickTime = suppressed !== null ? suppressed.time : handle.ctx.currentTime;
+      state.exerciseMode?.tick(tickTime, suppressed);
       readout.setPitch(suppressed); // VIS-02 — noteName + hz ('A4 · 440.0 Hz')
     };
     const engine = new PitchDetectorEngine({
@@ -353,6 +509,25 @@ async function startCapture(
     });
     state.referenceTone = referenceTone;
 
+    // Phase 4 EXER-01 / EXER-02 — construct the exercise framework components.
+    // The provider/scorer/mode are the 04-01 pure-logic core; ScoreDisplay is
+    // the 04-02 Task 1 DOM driver. A4_HZ is the single source of truth for A4
+    // (free-mode reference tone AND exercise target — planner open-decision 5
+    // option A — one-line Wave 1 export from reference-tone.ts). All four are
+    // reused across every practice attempt during this capture session; the
+    // mode.start() / mode.reset() pair owns the per-practice state.
+    const targetProvider = new ConstantTargetProvider(A4_HZ, 'A4'); // D-01/D-02 fixed A4
+    const scorer = new AccuracyScorer(); // D-14 — default MIN_VOICED_FRAMES=15
+    const exerciseMode = new PitchMatchMode(targetProvider, scorer, DEFAULT_DURATION_SEC); // D-06 10s
+    const scoreDisplay = new ScoreDisplay(els.scoreAccuracy, els.scoreGrade, els.practiceCountdown);
+    state.exerciseMode = exerciseMode;
+    state.scoreDisplay = scoreDisplay;
+    scoreDisplay.reset(); // defensive — clear any stale DOM text before the user starts
+    // D-05 — mirror the existing referenceToggle enable at line 517: the
+    // practice toggle starts disabled in index.html and is enabled here once
+    // the AudioContext exists. The first startPractice click can then fire.
+    els.practiceToggle.disabled = false;
+
     // Register UI-side release hooks so a later releaseMic (from Stop click,
     // visibilitychange, pagehide, or beforeunload) cancels the rAF loop AND
     // resets the level bar via the single idempotent entrypoint.
@@ -371,23 +546,38 @@ async function startCapture(
     // Mark capturing for the visibility `visible` return-path UI flip (D-04).
     wasCapturing = true;
 
-    state.rafId = startRafLoop(handle, levelBar, engine, probe, buffer, pitchCurve, snapBuf);
+    state.rafId = startRafLoop(
+      handle,
+      levelBar,
+      engine,
+      probe,
+      buffer,
+      pitchCurve,
+      snapBuf,
+      exerciseMode,
+      scoreDisplay,
+      els,
+    );
   } catch (error) {
     // getUserMedia rejection or addModule failure — surface a basic Chinese
     // status message and leave the app idle. Deep recovery is Phase 6.
     pipeline.stop();
-    // Defensive: if Phase 3 components were constructed before the throw, reset
-    // them now so no live state leaks into the next capture attempt. All
-    // optional-chain no-ops if construction did not reach them.
+    // Defensive: if Phase 3 / Phase 4 components were constructed before the
+    // throw, reset them now so no live state leaks into the next capture
+    // attempt. All optional-chain no-ops if construction did not reach them.
     state.pitchCurve?.reset();
     state.referenceTone?.reset();
+    state.exerciseMode?.reset();
+    state.scoreDisplay?.reset();
     state.suppressor?.reset();
     state.buffer?.clear();
     state = createIdleState();
     wasCapturing = false;
+    practiceActive = false; // D-07 — abort any half-started practice
     setStatus(els.status, errorToStatusText(error));
     resetToggleToStart(els);
     resetReferenceToggleToIdle(els);
+    resetPracticeToggleToIdle(els);
     levelBar.reset();
     readout.reset();
   }
@@ -424,6 +614,16 @@ function releaseMicKeepCaptureFlag(): void {
   state.referenceTone?.reset();
   // Phase 3 visualizer + octave suppressor + buffer.
   state.pitchCurve?.reset();
+  // Phase 4 reset ordering (T-02-07 — MUST run before state = createIdleState
+  // below; the reassignment nulls state.exerciseMode and a later
+  // state.exerciseMode?.reset() would silent-no-op, leaking a stale
+  // voicedFrames tally into the next practice — Pitfall 6 / D-07). Placed
+  // AFTER pitchCurve.reset (whose setTarget(null) needs the still-live curve)
+  // and BEFORE suppressor.reset (independent). D-07 abort-on-interrupt: the
+  // exerciseMode.reset flips running=false + zeroes the scorer's counters;
+  // scoreDisplay.reset clears the DOM to the placeholder.
+  state.exerciseMode?.reset();
+  state.scoreDisplay?.reset();
   state.suppressor?.reset();
   state.buffer?.clear();
   // Phase 2 (T-02-07): reset the pitch engine BEFORE the createIdleState
@@ -439,6 +639,15 @@ function releaseMicKeepCaptureFlag(): void {
   // the visibility visible branch to read. (createIdleState already nulls
   // every Phase 3 field — no separate `state.x = null` lines needed.)
   state = createIdleState();
+  // Phase 4 EXER-02 (D-07 — abort-on-interrupt): releasing the mic ALWAYS
+  // invalidates the practice. practiceActive MUST be false on exit so the
+  // next rAF tick (after a fresh startCapture) skips the rolling-score block
+  // until the user clicks 开始练习 again — otherwise the rolling block would
+  // write a stale '采样不足' to the score display before the next practice
+  // starts. Mirror the existing wasCapturing semantics (this fn preserves
+  // wasCapturing for the visibility return path; practiceActive has no such
+  // return-path need, so reset unconditionally).
+  practiceActive = false;
 }
 
 /**
@@ -481,6 +690,11 @@ function stopCapture(
   setStatus(els.status, StatusText.STOPPED);
   resetToggleToStart(els);
   resetReferenceToggleToIdle(els);
+  // Phase 4 EXER-02 — mirror the resetReferenceToggleToIdle call: the practice
+  // toggle reverts to disabled + 开始练习 + aria-pressed false. D-07 abort on
+  // Stop-click (practiceActive was already reset inside fullReset →
+  // releaseMicKeepCaptureFlag above).
+  resetPracticeToggleToIdle(els);
 }
 
 /**
@@ -508,6 +722,10 @@ function makeVisibilityHandler(
       setStatus(els.status, StatusText.STOPPED);
       resetToggleToStart(els);
       resetReferenceToggleToIdle(els);
+      // Phase 4 EXER-02 (D-07 — practice was aborted by the hide-branch's
+      // releaseMicKeepCaptureFlag; mirror the reference-toggle UI cleanup so
+      // the practice toggle reverts to disabled + 开始练习).
+      resetPracticeToggleToIdle(els);
       wasCapturing = false;
     }
   };
@@ -588,6 +806,137 @@ function wireReferenceToneControls(els: ReturnType<typeof getElements>): void {
   });
 }
 
+/**
+ * Phase 4 EXER-02 — D-03 silent-matching helpers. While a practice is running,
+ * the reference-tone toggle + ALL note-selector buttons are DISABLED (no
+ * oscillator access mid-practice — the user must rely on the dashed target
+ * line + the per-segment curve color for pitch feedback). The enable helper
+ * reverses both when the practice ends or is interrupted.
+ *
+ * Mirrors the wireReferenceToneControls disabled/enabled pattern at the
+ * referenceToggle level, extended to cover the per-note button group too.
+ */
+function disableReferenceControls(els: ReturnType<typeof getElements>): void {
+  els.referenceToggle.disabled = true;
+  els.noteSelector
+    .querySelectorAll<HTMLButtonElement>('.note-selector__note')
+    .forEach((b) => {
+      b.disabled = true;
+    });
+}
+
+/**
+ * Phase 4 EXER-02 — D-03 / D-08 — re-enable the reference-tone toggle + all
+ * note-selector buttons after a practice ends (isFinished) or is interrupted
+ * (release). Reverses {@link disableReferenceControls}.
+ */
+function enableReferenceControls(els: ReturnType<typeof getElements>): void {
+  els.referenceToggle.disabled = false;
+  els.noteSelector
+    .querySelectorAll<HTMLButtonElement>('.note-selector__note')
+    .forEach((b) => {
+      b.disabled = false;
+    });
+}
+
+/**
+ * Phase 4 EXER-02 — reset the practice-toggle UI to the idle appearance:
+ * disabled (the mic is off, so no AudioContext — no practice can start), label
+ * reverted to 开始练习, aria-pressed false. Mirror
+ * {@link resetReferenceToggleToIdle} (D-05 — practice is an overlay layer on
+ * top of mic capture; when the mic stops, the toggle MUST disable).
+ *
+ * Called from the SAME three sites as resetReferenceToggleToIdle: the
+ * startCapture catch path, stopCapture, and the visibility `visible` return
+ * path. Together with releaseMicKeepCaptureFlag's state-object resets
+ * (exerciseMode.reset + scoreDisplay.reset) this completes the D-07
+ * abort-on-interrupt UI cleanup.
+ */
+function resetPracticeToggleToIdle(els: ReturnType<typeof getElements>): void {
+  els.practiceToggle.disabled = true;
+  els.practiceToggle.setAttribute('aria-pressed', 'false');
+  els.practiceToggle.textContent = PRACTICE_TOGGLE_START_LABEL;
+}
+
+/**
+ * Phase 4 EXER-02 — begin a 10-second A4 pitch-matching practice. Mirrors the
+ * shape of the wireReferenceToneControls click handler but composes the EXER-01
+ * framework: mode.start() owns the per-practice state (D-14 — scorer reset
+ * inside start); pitchCurve.setTarget(A4_HZ) reuses the Phase 3 dashed target
+ * line (D-04 — visual reuse); disableReferenceControls silences the
+ * reference-tone UI for the practice duration (D-03 — silent matching).
+ *
+ * The toggle is disabled + label-swapped to 结束练习 on entry — this prevents
+ * double-start (T-04-10 race) AND gives the user a manual early-exit path
+ * (clicking 结束练习 mid-practice routes through fullReset via
+ * wireExerciseControls' click handler, mirroring D-07 abort semantics — no
+ * score is displayed for an aborted practice).
+ */
+function startPractice(els: ReturnType<typeof getElements>): void {
+  // Defensive — caller (wireExerciseControls) already checks state.handle,
+  // but guard anyway so a stale handler cannot fire on a null state.
+  if (!state.handle || !state.exerciseMode || !state.scoreDisplay || !state.pitchCurve) {
+    return;
+  }
+  // CF-04 — same time axis as PitchResult.time and as exerciseMode.isFinished.
+  const startTime = state.handle.ctx.currentTime;
+  // D-14 — scorer reset inside start(): each practice counts from its own
+  // first voiced frame; no visualization-clear dependency.
+  state.exerciseMode.start(startTime);
+  // D-04 — reuse Phase 3 dashed target line; A4_HZ imported from
+  // reference-tone (single source of truth, planner open-decision 5 option A).
+  state.pitchCurve.setTarget(A4_HZ);
+  // D-03 — silent matching: disable the reference toggle + note-selector.
+  disableReferenceControls(els);
+  // Disable + label-swap on entry — prevents double-start (T-04-10) and gives
+  // the user the 结束练习 early-exit affordance.
+  els.practiceToggle.disabled = true;
+  els.practiceToggle.setAttribute('aria-pressed', 'true');
+  els.practiceToggle.textContent = PRACTICE_TOGGLE_STOP_LABEL;
+  // Module-level mutable state — mirror the wasCapturing pattern.
+  practiceActive = true;
+  practiceStartTime = startTime;
+  exerciseModeDuration = DEFAULT_DURATION_SEC;
+}
+
+/**
+ * Phase 4 EXER-02 — wire the 开始练习 / 结束练习 toggle. Mirror the structure of
+ * {@link wireReferenceToneControls} (D-11): the toggle starts DISABLED in
+ * index.html; startCapture flips it enabled once the AudioContext exists.
+ *
+ * Click routing:
+ *   - Mic off (state.handle === null): surface STATUS_PRACTICE_NEEDS_MIC
+ *     (mirror STATUS_PICK_NOTE_FIRST pattern).
+ *   - Practice active (practiceActive === true): the user clicked 结束练习
+ *     mid-practice — treat as an early abort. fullReset routes through
+ *     releaseMicKeepCaptureFlag → exerciseMode.reset (D-07 — no score
+ *     displayed for an aborted practice); the cleanup resets every UI surface.
+ *   - Otherwise: start a fresh practice via {@link startPractice}.
+ */
+function wireExerciseControls(els: ReturnType<typeof getElements>): void {
+  els.practiceToggle.addEventListener('click', () => {
+    // D-05 — practice is an overlay layer on top of mic capture.
+    if (state.handle === null) {
+      setStatus(els.status, STATUS_PRACTICE_NEEDS_MIC);
+      return;
+    }
+    if (practiceActive) {
+      // 结束练习 mid-practice — early abort, D-07 semantics (no score).
+      // fullReset → releaseMicKeepCaptureFlag → state.exerciseMode?.reset()
+      // + state.scoreDisplay?.reset() + practiceActive = false. The UI cleanup
+      // (resetPracticeToggleToIdle) lands here in the caller, mirroring how
+      // resetReferenceToggleToIdle is wired.
+      fullReset();
+      setStatus(els.status, StatusText.STOPPED);
+      resetToggleToStart(els);
+      resetReferenceToggleToIdle(els);
+      resetPracticeToggleToIdle(els);
+      return;
+    }
+    startPractice(els);
+  });
+}
+
 function wireUi(): void {
   // D-03 / AUDIO-05: install the load-time secure-context gate BEFORE any
   // mic-related handler is attached. If the app is on an insecure non-localhost
@@ -612,6 +961,11 @@ function wireUi(): void {
 
   // Phase 3 Plan 02 — wire the D-11 note-selector + play/stop toggle.
   wireReferenceToneControls(els);
+
+  // Phase 4 Plan 02 — wire the D-05/D-06 开始练习 / 结束练习 toggle + the
+  // EXER-02 ScoreDisplay. Toggle starts disabled in index.html; startCapture
+  // flips it enabled once the AudioContext exists.
+  wireExerciseControls(els);
 
   // D-04 / AUDIO-06: route the three DOM lifecycle events to the SAME idempotent
   // release entrypoint. Pitfall 6 (double track.stop / closed-ctx close) is

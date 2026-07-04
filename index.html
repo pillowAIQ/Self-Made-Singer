@@ -78,6 +78,31 @@
           </div>
           <button id="reference-toggle" type="button" aria-pressed="false" disabled>播放参考音</button>
         </div>
+
+        <!-- Phase 4 Plan 02 — EXER-02 practice controls (D-05 overlay layer on
+             top of mic capture, D-08 score display + countdown, CF-08 Chinese
+             strings). The 开始练习 button starts DISABLED: per D-05 the
+             practice is only available while the mic is ON (the AudioContext
+             exists); main.ts: startCapture flips it enabled once the mic is
+             capturing. Clicking 开始练习 constructs a 10s PitchMatchMode
+             practice against a fixed A4 target (D-01/D-02); main.ts:tick
+             drives ScoreDisplay from the same rAF loop (CF-06 single rAF).
+             The score display has three slots: 准确率：N% (accuracy), grade
+             label (优秀/良好/再练/采样不足), and countdown integer / '—' /
+             完成. D-03 silent matching: while a practice runs, the reference-
+             tone toggle + all note-selector buttons are disabled (no
+             oscillator access mid-practice) — managed from main.ts
+             (disableReferenceControls / enableReferenceControls). The
+             placeholder '—' is the idle signal; no `hidden` attribute is
+             toggled (YAGNI — keep DOM writes minimal, rely on placeholder). -->
+        <div id="practice-controls" class="practice-controls" role="group" aria-label="练习控制">
+          <button id="practice-toggle" type="button" aria-pressed="false" disabled>开始练习</button>
+          <div id="score-display" class="score-display" role="status" aria-live="polite">
+            <span class="score-display__accuracy">准确率：<span id="score-accuracy">—</span></span>
+            <span class="score-display__grade" id="score-grade">—</span>
+            <span class="score-display__countdown" id="practice-countdown">—</span>
+          </div>
+        </div>
       </main>
     </div>
 
