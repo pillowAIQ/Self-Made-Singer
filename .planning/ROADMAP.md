@@ -116,7 +116,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [ ] 04-02-PLAN.md — Integration + blocking SC1/SC3 real-voice sign-off: ScoreDisplay DOM driver class (mirrors PitchReadout, textContent-only T-03-04) + main.ts 5 insertion points (onResult chain mode.tick after buffer.append per Pitfall 8/SC3; startRafLoop tick isFinished polling with Pitfall 4 getResult-before-reset ordering; startCapture construction; releaseMicKeepCaptureFlag T-02-07 reset ordering; wireExerciseControls + helpers) + index.html practice-controls block + blocking human-verify checkpoint for SC1/SC3/D-03/D-07/D-08 device sign-off (EXER-02, autonomous:false, mirrors Phase 3 03-02 Task 4 SC5 pattern)
+- [~] 04-02-PLAN.md — Integration + blocking SC1/SC3 real-voice sign-off: ScoreDisplay DOM driver class (mirrors PitchReadout, textContent-only T-03-04) + main.ts 5 insertion points (onResult chain mode.tick after buffer.append per Pitfall 8/SC3; startRafLoop tick isFinished polling with Pitfall 4 getResult-before-reset ordering; startCapture construction; releaseMicKeepCaptureFlag T-02-07 reset ordering; wireExerciseControls + helpers) + index.html practice-controls block + blocking human-verify checkpoint for SC1/SC3/D-03/D-07/D-08 device sign-off (EXER-02, autonomous:false, mirrors Phase 3 03-02 Task 4 SC5 pattern) — **Tasks 1 & 2 committed** (cf1a9e2 RED, d96a5ff GREEN, 32d908b integration); **Task 3 BLOCKING human-verify** awaiting real-voice device sign-off (SC1/SC3/D-03/D-07/D-08). 260/265 tests pass, build + tsc exit 0, all 4 Pitfall grep gates green.
 
 ### Phase 5: 练习闭环与持久化（Practice Loop + Persistence）
 

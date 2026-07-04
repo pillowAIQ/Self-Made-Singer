@@ -5,10 +5,10 @@ milestone_name: milestone
 current_phase: 04
 current_phase_name: 练习框架与首个模式（Exercise Framework + First Mode）
 status: executing
-stopped_at: Phase 4 context gathered
-last_updated: "2026-07-04T13:37:34.054Z"
+stopped_at: 04-02 Task 3 (human-verify — SC1/SC3 real-voice device sign-off)
+last_updated: "2026-07-04T13:54:51Z"
 last_activity: 2026-07-04
-last_activity_desc: Phase 04 execution started
+last_activity_desc: 04-02 tasks 1-2 done; awaiting Task 3 SC1/SC3 sign-off
 progress:
   total_phases: 6
   completed_phases: 3
@@ -29,9 +29,9 @@ See: .planning/PROJECT.md (updated 2026-07-04)
 ## Current Position
 
 Phase: 04 (练习框架与首个模式（Exercise Framework + First Mode）) — EXECUTING
-Plan: 2 of 2
-Status: Ready to execute
-Last activity: 2026-07-04 — Phase 04 execution started
+Plan: 2 of 2 (04-02 — Tasks 1 & 2 committed; Task 3 BLOCKING human-verify)
+Status: Awaiting Task 3 SC1/SC3 real-voice device sign-off
+Last activity: 2026-07-04 — 04-02 tasks 1-2 done (ScoreDisplay + main.ts integration)
 
 Progress: [█████░░░░░] 50%
 
@@ -60,6 +60,7 @@ Progress: [█████░░░░░] 50%
 | Phase 01 P01 | 22 min | 3 tasks | 21 files |
 | Phase 01 P02 | 13 min | 3 tasks | 9 files |
 | Phase 04 P01 | 12 | 3 tasks | 8 files |
+| Phase 04 P02 (tasks 1-2) | in progress | 2/3 tasks | 4 files (score-display.ts + main.ts + index.html + tests/score-display.test.ts) |
 
 ## Accumulated Context
 
@@ -83,7 +84,7 @@ Recent decisions affecting current work:
 - [Phase 04]: test
 - [Phase 04]: Plan 04-01 chose A4_HZ single-source-of-truth via one-line export addition to src/ui/reference-tone.ts (planner open-decision 5 option A — DRY; both free-mode reference tone and exercise target share the same constant)
 - [Phase 04]: Plan 04-01 reuses D-09 ±10 inclusive boundary from Phase 2 centsOffTarget + Phase 3 feedback-color centsToColor via exported isInTune(pitch, targetHz); IN_TUNE_CENTS=10 mirrors VIS-03 so score and visualization stay single-source
-- [Phase 04]: Plan 04-01 enforces D-14 absolute decoupling structurally: src/exercise/{scoring-strategy,exercise-mode}.ts contain ZERO references to PitchResultBuffer/snapshotInto/buffer.clear; the scorer maintains its own O(1) counters independent of the visualization buffer
+- [Phase 04]: Plan 04-02 tasks 1-2 wired EXER-02 end-to-end — ScoreDisplay DOM driver (textContent-only T-03-04, CF-08 Chinese 准确率：/完成) + main.ts 5 insertion points (Pitfall 8 onResult chain: suppress→buffer.append→mode.tick→readout; Pitfall 4 getResult-before-reset in isFinished block; T-02-07 reset ordering in releaseMicKeepCaptureFlag; D-03 disableReferenceControls/enableReferenceControls silent-match helpers; wireExerciseControls + startPractice) + index.html practice-controls block. CF-06 single-rAF honored. All 4 Pitfall grep gates green. Awaiting Task 3 SC1/SC3 real-voice device sign-off.
 
 ### Pending Todos
 
@@ -99,6 +100,7 @@ None yet.
 - [Phase 3 ✓resolved]: 真实谐波人声的八度跳变（MPM 主导误差模式，RESEARCH Pitfall 3）已在 Phase 3 VIS-04 由 OctaveSuppressor（median-of-5 + Phase 2 isOctaveError，main.ts Pitfall 8 suppress→buffer 顺序守护）解决；D-08 真机校准 window=5/tol=0.02（RESEARCH A2 假设值），真声冒烟未报告尖峰泄漏
 - [Phase 3]: 若未来加入移动端目标，需在低规格设备实测 SC4 延迟——Phase 2 已按用户澄清收窄为 PC 目标（延迟分解 <68ms 远低于 100ms 预算）；移动端低规格情况会触发 Phase 3 AudioWorklet 迁移（将 MPM 移入 worklet）
 - [Phase 6]: iOS Safari echoCancellation:false 可能被忽略（WebKit bug 179411），需运行时验证与优雅降级
+- [Phase 4 ⏳in-progress]: 04-02 Task 3 BLOCKING human-verify — needs real PC + microphone + human voice over `npm run dev` HTTPS to validate SC1 end-to-end playability + SC3 octave-suppression-into-score + D-03 silent matching + D-07 background-tab abort + D-08 return-to-free-mode. The Step 4 SC3 octave-suppression observation (sing A3 against A4 target — median-of-5 should fold the octave error so the score does NOT sustain false-flat) must be recorded in 04-02-SUMMARY.md. SUMMARY.md is NOT yet written (task 3 unresolved).
 
 ## Deferred Items
 
@@ -112,6 +114,6 @@ Items acknowledged and carried forward (v1.x / v2, NOT in v1 roadmap):
 
 ## Session Continuity
 
-Last session: 2026-07-04T13:35:49.482Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-exercise-framework-first-mode/04-CONTEXT.md
+Last session: 2026-07-04T13:54:51Z
+Stopped at: 04-02 Task 3 (human-verify — SC1/SC3 real-voice device sign-off)
+Resume file: .planning/phases/04-exercise-framework-first-mode/04-02-PLAN.md
