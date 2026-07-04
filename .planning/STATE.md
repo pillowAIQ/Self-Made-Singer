@@ -21,19 +21,19 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-07-01)
+See: .planning/PROJECT.md (updated 2026-07-04)
 
 **Core value:** 让用户对着麦克风唱歌时，能实时看到自己的音高、知道哪里不准、并立即得到纠正反馈。
-**Current focus:** Phase 03 — visualization-feedback
+**Current focus:** Phase 04 — 练习框架与首个模式（Exercise Framework + First Mode）
 
 ## Current Position
 
 Phase: 4 — 练习框架与首个模式（Exercise Framework + First Mode）
 Plan: Not started
-Status: Executing Phase 03
-Last activity: 2026-07-04 — Phase 03 complete, transitioned to Phase 4
+Status: Ready to plan Phase 04
+Last activity: 2026-07-04 — Phase 03 complete (verification passed), transitioned to Phase 4
 
-Progress: [███░░░░░░░] 33%
+Progress: [█████░░░░░] 50%
 
 ## Performance Metrics
 
@@ -91,7 +91,7 @@ None yet.
 [Issues that affect future work]
 
 - [Phase 1]: AudioWorklet + Worker + 生命周期架构是承重且最昂贵回填项——必须在 Phase 1 决策正确（不要走 cwilso/PitchDetect 主线程路线）
-- [Phase 3]: 真实谐波人声的八度跳变（MPM 主导误差模式，RESEARCH Pitfall 3）在 Phase 2 真声冒烟中已观测到——其抑制是 Phase 3 VIS-04 的工作；Phase 2 合成 corpus 的八度错误率（<5%）是 Phase 3 要超越的基线
+- [Phase 3 ✓resolved]: 真实谐波人声的八度跳变（MPM 主导误差模式，RESEARCH Pitfall 3）已在 Phase 3 VIS-04 由 OctaveSuppressor（median-of-5 + Phase 2 isOctaveError，main.ts Pitfall 8 suppress→buffer 顺序守护）解决；D-08 真机校准 window=5/tol=0.02（RESEARCH A2 假设值），真声冒烟未报告尖峰泄漏
 - [Phase 3]: 若未来加入移动端目标，需在低规格设备实测 SC4 延迟——Phase 2 已按用户澄清收窄为 PC 目标（延迟分解 <68ms 远低于 100ms 预算）；移动端低规格情况会触发 Phase 3 AudioWorklet 迁移（将 MPM 移入 worklet）
 - [Phase 6]: iOS Safari echoCancellation:false 可能被忽略（WebKit bug 179411），需运行时验证与优雅降级
 
@@ -107,6 +107,6 @@ Items acknowledged and carried forward (v1.x / v2, NOT in v1 roadmap):
 
 ## Session Continuity
 
-Last session: 2026-07-03T16:57:23.715Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-visualization-feedback/03-CONTEXT.md
+Last session: 2026-07-04
+Stopped at: Phase 3 complete (verification passed, SC5 real-voice signed off), ready to plan Phase 4
+Resume file: None
