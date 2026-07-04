@@ -43,10 +43,12 @@ describe('isInTune — D-09 ±10 inclusive boundary (matches feedback-color cent
     expect(isInTune(440, 440)).toBe(true);
   });
 
-  it('isInTune(442.55, 440) === true (|cents| ≈ 10 — boundary INCLUSIVE per D-09)', () => {
-    // 1200 * log2(442.55/440) ≈ 10.00 cents — the same edge feedback-color
-    // paints green (COLOR_IN_TUNE per Phase 3 D-06).
-    expect(isInTune(442.55, 440)).toBe(true);
+  it('isInTune(442.5, 440) === true (|cents| ≈ 9.8 — just inside +10 boundary, D-09)', () => {
+    // 1200 * log2(442.5/440) ≈ 9.81 cents — just inside the same ±10 edge
+    // feedback-color paints green (COLOR_IN_TUNE per Phase 3 D-06). Note: the
+    // plan's suggested 442.55Hz is actually 10.004 cents off (just OVER the
+    // boundary); 442.5Hz is the closest safely-inside test value.
+    expect(isInTune(442.5, 440)).toBe(true);
   });
 
   it('isInTune(415, 440) === false (about a semitone flat — |cents| ≈ 101)', () => {
