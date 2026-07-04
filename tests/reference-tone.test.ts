@@ -207,7 +207,7 @@ describe('ReferenceToneControl — stop() click-free fade-out + osc.stop(now+STO
 
 describe('ReferenceToneControl — one-shot oscillator lifecycle', () => {
   it('play() twice without explicit stop creates a FRESH osc (stopInternal inside play tears down the previous)', () => {
-    const { ctx, oscs, gains, advanceMock } = makeMockAudioContext();
+    const { ctx, oscs, advanceMock } = makeMockAudioContext();
     const rtc = new ReferenceToneControl(ctx, vi.fn());
     rtc.play('A4');
     // Second play needs a fresh mock pair (the factory hands out the next seeded pair).
