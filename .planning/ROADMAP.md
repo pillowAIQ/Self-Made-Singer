@@ -132,12 +132,17 @@ Plans:
   3. 数据 schema 向前兼容：为未来云同步预留扩展空间，后续接入云同步时无需重写本地存储层
   4. localStorage 写入不发生在音频帧处理路径上（不阻塞检测/可视化）
 
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
 
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
+**Wave 1**
+
+- [ ] 05-01-PLAN.md — LOOP-01 slice: add `resetPracticeToggleToFreeMode(els)` helper to main.ts + wire into the isFinished branch (between `scoreDisplay.setFinal` and `practiceActive = false`) so one-tap re-practice works after a normal 10s finish; blocking SC1 real-device sign-off checkpoint (LOOP-01)
+
+**Wave 2** *(blocked on Wave 1 completion — both plans modify src/main.ts isFinished branch)*
+
+- [ ] 05-02-PLAN.md — PERS-01 + PERS-02 + SC4 slice: Wave-0 unit tests for the store (RED); new `src/persistence/practice-store.ts` (loadAll/append/prune/migrate + try/catch + versioned envelope + zero src/audio imports); main.ts integration at two points (loadAll in wireUi per D-12; queueMicrotask-persist in isFinished between getResult and reset per D-04/D-10/D-11/Pitfall 4); blocking SC2 real-device DevTools sign-off checkpoint (PERS-01, PERS-02)
 
 ### Phase 6: 移动/权限 UX 与加固（Mobile/Permission UX + Polish）
 

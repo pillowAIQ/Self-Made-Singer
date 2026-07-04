@@ -76,9 +76,9 @@ Phase 5 在 Phase 1–4 已建好的「采集 → 检测 → 八度剔除 → �
 - **存储模块的文件位置与形状** —— 倾向新建 `src/persistence/` 目录（如 `practice-store.ts`），纯函数 + 模块级缓存，与 `src/exercise/`、`src/ui/` 平级；不污染 `src/audio/` 音频路径。精确 API（`loadAll()` / `append(record)` / 内部 `prune()`）由 planner 定。
 - **版本化信封的精确形状（PERS-02）** —— 倾向 `{ version: number, records: PracticeRecord[] }` 顶层信封 + 每条记录自带 `schemaVersion`；未来云同步时可整体上传/合并信封。`version` 的初始值、迁移函数（`migrate(old) → new`）形状交 planner（为 PERS-02「无需重写本地层」预留）。
 - **localStorage key 命名** —— 倾向带命名空间前缀防冲突，如 `sms:practice-records:v1`（key 内嵌版本便于人工调试）。planner 定。
-- **D-02 复位 `#practice-toggle` 的精确实现** —— 是新增一个 `resetPracticeToggleToFreeMode(els)`（mic 开、按钮可用、标签「开始练习」）区别于 `resetPracticeToggleToIdle`（mic 关、按钮 disabled），还是在 `isFinished` 分支内联复位；planner 权衡（倾向前者，与现有 reset* 家族对称）。
-- **D-11 microtask 延后的精确包装** —— 内联 `queueMicrotask(() => store.append(...))` vs 在 store 模块内自带异步写；planner 定。
-- **D-06「上次成绩」回显是否启用** —— 默认不启用（D-05）；若 planner 评估 SC2 真机签收需要可感知性，可启用单行回显，精确 DOM 槽位复用 `ScoreDisplay` 模式。
+- **复位 `#practice-toggle` 的精确实现（裁量 D-02）** —— 是新增一个 `resetPracticeToggleToFreeMode(els)`（mic 开、按钮可用、标签「开始练习」）区别于 `resetPracticeToggleToIdle`（mic 关、按钮 disabled），还是在 `isFinished` 分支内联复位；planner 权衡（倾向前者，与现有 reset* 家族对称）。
+- **microtask 延后的精确包装（裁量 D-11）** —— 内联 `queueMicrotask(() => store.append(...))` vs 在 store 模块内自带异步写；planner 定。
+- **「上次成绩」回显是否启用（裁量 D-06）** —— 默认不启用（D-05）；若 planner 评估 SC2 真机签收需要可感知性，可启用单行回显，精确 DOM 槽位复用 `ScoreDisplay` 模式。
 - **timestamp 的呈现格式（若 D-06 启用）** —— Date.now() 存储，呈现时格式化（planner 定，CF-08 中文）。
 - **单元测试覆盖** —— store 的纯函数（append/prune/migrate/schema 兼容）应 Wave-0 单测（mirror Phase 2/3/4 纯函数测试模式）；`isFinished` 分支的复位 + 落盘时序（Pitfall 4）应有回归守护。
 
