@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 4
+current_phase: 04
 current_phase_name: 练习框架与首个模式（Exercise Framework + First Mode）
 status: executing
 stopped_at: Phase 4 context gathered
-last_updated: "2026-07-04T12:27:50.395Z"
+last_updated: "2026-07-04T13:37:34.054Z"
 last_activity: 2026-07-04
-last_activity_desc: Phase 03 complete (verification passed), transitioned to Phase 4
+last_activity_desc: Phase 04 execution started
 progress:
   total_phases: 6
   completed_phases: 3
-  total_plans: 6
-  completed_plans: 6
+  total_plans: 8
+  completed_plans: 7
   percent: 50
 ---
 
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-07-04)
 
 ## Current Position
 
-Phase: 4 — 练习框架与首个模式（Exercise Framework + First Mode）
-Plan: Not started
-Status: Ready to plan Phase 04
-Last activity: 2026-07-04 — Phase 03 complete (verification passed), transitioned to Phase 4
+Phase: 04 (练习框架与首个模式（Exercise Framework + First Mode）) — EXECUTING
+Plan: 2 of 2
+Status: Ready to execute
+Last activity: 2026-07-04 — Phase 04 execution started
 
 Progress: [█████░░░░░] 50%
 
@@ -59,6 +59,7 @@ Progress: [█████░░░░░] 50%
 *Updated after each plan completion*
 | Phase 01 P01 | 22 min | 3 tasks | 21 files |
 | Phase 01 P02 | 13 min | 3 tasks | 9 files |
+| Phase 04 P01 | 12 | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,10 @@ Recent decisions affecting current work:
 - [Phase 02]: PitchDetectorEngine 采用 push/emit 形状（D-02）：push(frame) 累积 128 样本至 2048 RingBuffer，满窗才经 0.9 clarity 门控触发 onResult({pitch,clarity,time}|null)——此形状镜像未来 AudioWorklet postMessage，Phase 3 迁移时消费者逻辑不变
 - [Phase 02]: D-03/D-04 门控：clarity≥0.9 发射结果，否则发射 null（绝不保持上一个值）；CF-03 sampleRate 从 opts 读入（绝不硬编码 44100）——双采样率回归测试守护
 - [Phase 02]: SC4 延迟在 PC 上签字通过（用户澄清目标为桌面浏览器；移动端低规格情况留作 Phase 3 迁移触发点）
+- [Phase 04]: test
+- [Phase 04]: Plan 04-01 chose A4_HZ single-source-of-truth via one-line export addition to src/ui/reference-tone.ts (planner open-decision 5 option A — DRY; both free-mode reference tone and exercise target share the same constant)
+- [Phase 04]: Plan 04-01 reuses D-09 ±10 inclusive boundary from Phase 2 centsOffTarget + Phase 3 feedback-color centsToColor via exported isInTune(pitch, targetHz); IN_TUNE_CENTS=10 mirrors VIS-03 so score and visualization stay single-source
+- [Phase 04]: Plan 04-01 enforces D-14 absolute decoupling structurally: src/exercise/{scoring-strategy,exercise-mode}.ts contain ZERO references to PitchResultBuffer/snapshotInto/buffer.clear; the scorer maintains its own O(1) counters independent of the visualization buffer
 
 ### Pending Todos
 
@@ -107,6 +112,6 @@ Items acknowledged and carried forward (v1.x / v2, NOT in v1 roadmap):
 
 ## Session Continuity
 
-Last session: 2026-07-04T12:27:50.389Z
+Last session: 2026-07-04T13:35:49.482Z
 Stopped at: Phase 4 context gathered
 Resume file: .planning/phases/04-exercise-framework-first-mode/04-CONTEXT.md

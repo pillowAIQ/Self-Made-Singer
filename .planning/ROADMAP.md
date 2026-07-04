@@ -107,12 +107,12 @@ Plans:
   2. 应用提供可插拔的练习框架接口（ExerciseMode / TargetProvider / ScoringStrategy），使得新增一个练习模式无需改动核心音频管线（接口已用一个真实实现验证过，而非空抽象）
   3. 在一次完整「音高匹配」练习中，反馈与得分基于经过八度误差剔除的对比结果，不会把正确的音误判为错误
 
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 04-01-PLAN.md — Pure-fn EXER-01 interface foundation + SC2 single-real-implementation validation: types.ts (Target/Score/Grade) + target-provider.ts (TargetProvider + ConstantTargetProvider with A4_HZ single-source-of-truth import) + scoring-strategy.ts (ScoringStrategy + AccuracyScorer + isInTune + classifyGrade, D-09 ±10 boundary, D-11 null-not-denominator + minVoiced=15, D-14 O(1) streaming counters) + exercise-mode.ts (ExerciseMode + PitchMatchMode, D-06 10s state machine, D-07 abort-on-reset, D-15 main.ts-knows-only-mode.tick) + 3 Wave-0 unit-test files (EXER-01, SC2, D-01/D-02/D-06/D-07/D-09/D-11/D-13/D-14/D-15 unit-testable; autonomous:true)
+- [x] 04-01-PLAN.md — Pure-fn EXER-01 interface foundation + SC2 single-real-implementation validation: types.ts (Target/Score/Grade) + target-provider.ts (TargetProvider + ConstantTargetProvider with A4_HZ single-source-of-truth import) + scoring-strategy.ts (ScoringStrategy + AccuracyScorer + isInTune + classifyGrade, D-09 ±10 boundary, D-11 null-not-denominator + minVoiced=15, D-14 O(1) streaming counters) + exercise-mode.ts (ExerciseMode + PitchMatchMode, D-06 10s state machine, D-07 abort-on-reset, D-15 main.ts-knows-only-mode.tick) + 3 Wave-0 unit-test files (EXER-01, SC2, D-01/D-02/D-06/D-07/D-09/D-11/D-13/D-14/D-15 unit-testable; autonomous:true)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -168,7 +168,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. 音频管线地基 | 2/2 | Complete    | 2026-06-26 |
 | 2. 音高检测算法 | 2/2 | Complete    | 2026-06-30 |
 | 3. 可视化与反馈 | 2/2 | Complete    | 2026-07-04 |
-| 4. 练习框架与首个模式 | 0/2 | Not started | - |
+| 4. 练习框架与首个模式 | 1/2 | In Progress|  |
 | 5. 练习闭环与持久化 | 0/TBD | Not started | - |
 | 6. 移动/权限 UX 与加固 | 0/TBD | Not started | - |
 
