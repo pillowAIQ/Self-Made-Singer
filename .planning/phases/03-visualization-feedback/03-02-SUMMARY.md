@@ -183,7 +183,7 @@ Each RED commit's tests failed for the right reason (module-not-found). Each GRE
 
 None — this plan is Canvas/Web Audio/DOM integration work. No network, no auth.
 
-## Task 4 (checkpoint:human-verify, gate="blocking") — Awaiting Human Sign-off
+## Task 4 (checkpoint:human-verify, gate="blocking") — Approved (real-voice sign-off)
 
 Task 4 is the SC5 real-voice + visual-correctness device smoke. It modifies NO files and CANNOT be performed by an executor (no microphone, no real hardware). Tasks 1-3 are complete; automated gates (211 tests + tsc strict + vite build) are green. The human checkpoint packages:
 
@@ -193,6 +193,15 @@ Task 4 is the SC5 real-voice + visual-correctness device smoke. It modifies NO f
 - **D-08 calibration** — note observed octave-suppression behavior; the window=5/tol=0.02 constants are ASSUMED per RESEARCH A2 and may need re-tune based on real-voice results.
 
 See the plan's `<how-to-verify>` block for the full 7-step device-test procedure.
+
+### Human Verification Result (real-voice sign-off)
+
+Performed by the user on a real PC with a microphone over the dev HTTPS server. Outcome: **APPROVED**, with one observation documented below.
+
+- **Observed + diagnosed:** The user reported "曲线没有显示在整个谱面，只有右边一部分有曲线，曲线没有移动到左边" (curve occupies only the right portion of the canvas and does not move left). Orchestrator diagnosis across `rms-source-processor.ts` → `pitch-engine.ts` → `octave-suppressor.ts` → `pitch-result-buffer.ts` → `pitch-curve.ts` confirmed the time-axis logic is **correct**: `frame.time` (AudioWorkletGlobalScope.currentTime) shares the same base/value as `handle.ctx.currentTime`, emit cadence (~46ms) is monotonic, `snapshotInto` returns the correct window, and the X mapping `((r.time - (nowTime - windowSeconds)) / windowSeconds) * w` is mathematically sound. The visible behavior is the **mathematical consequence of D-03's 10s window** with an absolute time axis: singing for T<10s renders the curve only in the right T/10 of the canvas (T=3s → right 30%; T=5s → right 50%); the curve fills the full width at T=10s and scrolls left only beyond 10s. The existing `tests/pitch-curve.test.ts` "many voiced frames" case uses nowTime=1.5 and indeed renders x∈[680,760] of an 800-wide canvas — green only because it does not assert X distribution.
+- **Decision:** Informed of the diagnosis, the user chose to **keep D-03's 10s window unchanged** — accepting "fills the canvas at 10s, then scrolls left" as the intended design per D-01 (ECG-style right→left scroll) + D-03 (10s window sized for one musical phrase). No code change.
+- **Other device-test items** (SC5 silence/noise ghost-jitter, reference-tone click-free start/stop, D-06 准/偏高/偏低 colors, release path): no issues reported by the user.
+- **Follow-up note:** If a future real-voice test shows the curve still does NOT scroll left after a full 10s of continuous singing, that would indicate a runtime bug not covered by static review (e.g. `ctx.currentTime` not advancing as expected) — reopen via `/gsd-debug` with temporary `redraw` diagnostic logging at that point.
 
 ## Known Stubs
 
@@ -227,4 +236,4 @@ Verification gates all green:
 - `npx tsc --noEmit`: exit 0
 - `npm run build`: exit 0 (27 modules transformed, 27.25 kB JS / 11.23 kB gzip)
 - Acceptance grep gates: all pass (counts match expected exactly)
-- Task 4 (SC5 real-voice + visual smoke) awaits human sign-off — see plan's `<how-to-verify>`.
+- Task 4 (SC5 real-voice + visual smoke) APPROVED via real-voice sign-off — see the "Human Verification Result" note under Task 4 above for the D-03 window observation and the user's decision to keep 10s unchanged.
