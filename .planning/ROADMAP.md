@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: 音频管线地基（Audio Pipeline Foundation）** - 麦克风采集 + AudioWorklet 离主线程处理 + 手势内 AudioContext 生命周期 + 安全上下文守卫 + 麦克风释放 (completed 2026-06-26)
 - [x] **Phase 2: 音高检测算法（Pitch-Detection Algorithm）** - 基于 pitchy/MPM 的实时音高检测引擎，逐帧输出 (Hz, 置信度, 时间戳)，满足准确度验收标准 (completed 2026-06-30)
 - [x] **Phase 3: 可视化与反馈（Visualization + Feedback）** - Canvas 滚动音高曲线 + 音名/八度显示 + 目标音叠加 + 准/偏高/偏低反馈 + 参考音播放 + 八度误差剔除层 (completed 2026-07-04)
-- [ ] **Phase 4: 练习框架与首个模式（Exercise Framework + First Mode）** - 可插拔 ExerciseMode/TargetProvider/ScoringStrategy 接口 + 端到端可玩的「音高匹配」模式
+- [x] **Phase 4: 练习框架与首个模式（Exercise Framework + First Mode）** - 可插拔 ExerciseMode/TargetProvider/ScoringStrategy 接口 + 端到端可玩的「音高匹配」模式 (completed 2026-07-04)
 - [ ] **Phase 5: 练习闭环与持久化（Practice Loop + Persistence）** - 一键重练 + localStorage 持久化（仅派生数据，向前兼容 schema）
 - [ ] **Phase 6: 移动/权限 UX 与加固（Mobile/Permission UX + Polish）** - 权限引导页 + NotAllowedError 恢复指引 + iOS Safari 加固 + HTTPS 部署配置 + 跨浏览器一致性
 
@@ -107,16 +107,17 @@ Plans:
   2. 应用提供可插拔的练习框架接口（ExerciseMode / TargetProvider / ScoringStrategy），使得新增一个练习模式无需改动核心音频管线（接口已用一个真实实现验证过，而非空抽象）
   3. 在一次完整「音高匹配」练习中，反馈与得分基于经过八度误差剔除的对比结果，不会把正确的音误判为错误
 
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans complete
 
 Plans:
+
 **Wave 1**
 
 - [x] 04-01-PLAN.md — Pure-fn EXER-01 interface foundation + SC2 single-real-implementation validation: types.ts (Target/Score/Grade) + target-provider.ts (TargetProvider + ConstantTargetProvider with A4_HZ single-source-of-truth import) + scoring-strategy.ts (ScoringStrategy + AccuracyScorer + isInTune + classifyGrade, D-09 ±10 boundary, D-11 null-not-denominator + minVoiced=15, D-14 O(1) streaming counters) + exercise-mode.ts (ExerciseMode + PitchMatchMode, D-06 10s state machine, D-07 abort-on-reset, D-15 main.ts-knows-only-mode.tick) + 3 Wave-0 unit-test files (EXER-01, SC2, D-01/D-02/D-06/D-07/D-09/D-11/D-13/D-14/D-15 unit-testable; autonomous:true)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
-- [~] 04-02-PLAN.md — Integration + blocking SC1/SC3 real-voice sign-off: ScoreDisplay DOM driver class (mirrors PitchReadout, textContent-only T-03-04) + main.ts 5 insertion points (onResult chain mode.tick after buffer.append per Pitfall 8/SC3; startRafLoop tick isFinished polling with Pitfall 4 getResult-before-reset ordering; startCapture construction; releaseMicKeepCaptureFlag T-02-07 reset ordering; wireExerciseControls + helpers) + index.html practice-controls block + blocking human-verify checkpoint for SC1/SC3/D-03/D-07/D-08 device sign-off (EXER-02, autonomous:false, mirrors Phase 3 03-02 Task 4 SC5 pattern) — **Tasks 1 & 2 committed** (cf1a9e2 RED, d96a5ff GREEN, 32d908b integration); **Task 3 BLOCKING human-verify** awaiting real-voice device sign-off (SC1/SC3/D-03/D-07/D-08). 260/265 tests pass, build + tsc exit 0, all 4 Pitfall grep gates green.
+- [x] 04-02-PLAN.md — Integration + SC1/SC3 real-voice sign-off APPROVED: ScoreDisplay DOM driver class (mirrors PitchReadout, textContent-only T-03-04, CF-08 Chinese 准确率：/完成) + main.ts 5 insertion points (onResult chain mode.tick after buffer.append per Pitfall 8/SC3; startRafLoop tick isFinished polling with Pitfall 4 getResult-before-reset ordering; startCapture construction; releaseMicKeepCaptureFlag T-02-07 reset ordering; wireExerciseControls + helpers) + index.html practice-controls block. **Task 3 SC1/SC3/D-03/D-07/D-08 real-voice device sign-off APPROVED** on real PC + microphone over mkcert HTTPS — OctaveSuppressor median-of-5 folded A3-against-A4 octave error per SC3, no sustained false-flat regression, constants kept unchanged. Commits: cf1a9e2 RED, d96a5ff GREEN, 32d908b integration, a42b27a docs. 260/265 tests pass, build + tsc exit 0, all 4 Pitfall grep gates green.
 
 ### Phase 5: 练习闭环与持久化（Practice Loop + Persistence）
 
@@ -168,7 +169,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. 音频管线地基 | 2/2 | Complete    | 2026-06-26 |
 | 2. 音高检测算法 | 2/2 | Complete    | 2026-06-30 |
 | 3. 可视化与反馈 | 2/2 | Complete    | 2026-07-04 |
-| 4. 练习框架与首个模式 | 1/2 | In Progress|  |
+| 4. 练习框架与首个模式 | 2/2 | Complete   | 2026-07-04 |
 | 5. 练习闭环与持久化 | 0/TBD | Not started | - |
 | 6. 移动/权限 UX 与加固 | 0/TBD | Not started | - |
 
